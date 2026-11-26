@@ -16,6 +16,8 @@ Feito em **PHP 8 + MySQL/MariaDB + HTML, CSS e JavaScript puros** (sem framework
 | Professores | Bruno Henrique e Matheus |
 | Escola | 3D Colégio — 2026 |
 
+**Diagramas do projeto** (casos de uso, classes, sequência, MER, DER, MVC, 5W2H, paleta e wireframes): pasta [`docs/diagramas/`](docs/diagramas/).
+
 **Neste guia:**
 [Como rodar no XAMPP](#como-rodar-no-xampp) ·
 [Acessos](#acessos) ·
