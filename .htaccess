@@ -1,0 +1,11 @@
+Options -Indexes
+
+# Keep database exports, environment settings, and project documentation out of the web root.
+<FilesMatch "(^\.env|\.sql$|\.md$)">
+    Require all denied
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule (^|/)\.(git|svn)(/|$) - [F,L]
+</IfModule>

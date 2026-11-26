@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="Foto em breve">
+  <rect width="800" height="500" fill="#F1F4F6"/>
+  <rect y="372" width="800" height="128" fill="#E4E9ED"/>
+  <g fill="none" stroke="#9AA6B2" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M150 330h500M190 330c0-40 18-62 60-70l70-50c20-14 40-20 70-20h80c30 0 52 10 72 30l38 38c46 6 70 30 70 72"/>
+    <circle cx="270" cy="338" r="40"/>
+    <circle cx="540" cy="338" r="40"/>
+  </g>
+  <text x="400" y="440" text-anchor="middle" font-family="Arial, sans-serif" font-size="30" font-weight="700" fill="#66737F">Foto em breve</text>
+</svg>

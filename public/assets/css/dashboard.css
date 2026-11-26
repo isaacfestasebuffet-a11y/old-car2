@@ -1,0 +1,26 @@
+/* OLD CAR — visão geral do painel. */
+.grafico{position:relative;height:280px}
+.grafico-tabela{margin-top:var(--s-3);font-size:var(--t-14)}
+.grafico-tabela summary{cursor:pointer;color:var(--gulf-forte);font-weight:700;min-height:44px;display:flex;align-items:center}
+.barras{list-style:none;display:grid;gap:var(--s-3)}
+.barras li{display:grid;grid-template-columns:110px 1fr 36px;align-items:center;gap:var(--s-3);font-size:var(--t-14)}
+.barras-rot{font-weight:650;color:var(--texto-2)}
+.barras-trilho{height:12px;border-radius:6px;background:var(--nevoa)}
+.barras-valor{display:block;height:100%;width:var(--p);border-radius:6px;background:var(--gulf-forte);transform-origin:left;animation:barra .9s var(--ease) both}
+@keyframes barra{from{transform:scaleX(0)}}
+.barras b{text-align:right}
+.mini-numeros{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-3);margin-top:var(--s-5);padding-top:var(--s-4);border-top:1px solid var(--linha)}
+.mini-numeros a{display:grid;gap:.1rem;padding:var(--s-3);border-radius:var(--r-2);background:var(--nevoa);text-decoration:none}
+.mini-numeros a:hover{background:var(--nevoa-2)}
+.mini-numeros b{font-size:var(--t-24);font-weight:900;font-stretch:112%}
+.mini-numeros span{font-size:var(--t-14);color:var(--texto-2)}
+.lista-conv{list-style:none;display:grid}
+.lista-conv a{display:grid;grid-template-columns:56px 1fr auto;gap:var(--s-3);align-items:center;padding:var(--s-3) var(--s-2);border-radius:var(--r-2);text-decoration:none}
+.lista-conv a:hover{background:var(--nevoa)}
+.lista-conv a.nova{background:var(--laranja-tinta)}
+.lista-conv img{width:56px;height:40px;border-radius:var(--r-1);object-fit:cover;background:var(--nevoa)}
+.lc-txt{display:grid;min-width:0}
+.lc-txt b{font-size:var(--t-14)}
+.lc-txt small{font-size:var(--t-12);color:var(--gulf-forte);font-weight:700}
+.lc-txt em{font-style:normal;font-size:var(--t-14);color:var(--texto-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lc-meta{display:grid;justify-items:end;gap:.3rem;font-size:var(--t-12);color:var(--texto-3)}

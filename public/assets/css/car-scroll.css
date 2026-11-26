@@ -1,0 +1,68 @@
+/* OLD CAR — abertura: o carro se aproxima conforme a página rola (96 quadros em canvas, presos na tela). */
+
+.cs{position:relative;z-index:1;height:400vh;background:var(--asfalto);color:var(--branco)}
+.cs-stage{position:sticky;top:var(--cab-h);height:calc(100vh - var(--cab-h));height:calc(100svh - var(--cab-h));overflow:hidden;background:#2a2f33}
+.cs-canvas{position:absolute;inset:0;width:100%;height:100%}
+.cs-fallback{display:none}
+
+/* sombra: o muro de pedra é claro, então o texto ganha um degradê escuro à esquerda e embaixo */
+.cs-shade{position:absolute;inset:0;pointer-events:none;background:
+  linear-gradient(to top,rgba(16,24,32,.92) 0,rgba(16,24,32,.6) 22%,rgba(16,24,32,0) 52%),
+  linear-gradient(100deg,rgba(16,24,32,.72) 0,rgba(16,24,32,.35) 38%,rgba(16,24,32,0) 62%),
+  linear-gradient(to bottom,rgba(16,24,32,.35) 0,rgba(16,24,32,0) 18%)}
+
+.cs-copy{position:absolute;inset:0;pointer-events:none}
+.cs-step{position:absolute;left:var(--gut);right:var(--gut);bottom:clamp(6.5rem,13vh,8.5rem);max-width:var(--largura);margin-inline:auto;
+  display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);column-gap:var(--s-7);align-items:end;
+  opacity:0;visibility:hidden;transform:translate3d(0,34px,0);
+  transition:opacity .7s var(--ease),transform .9s var(--ease),visibility 0s .7s}
+.cs-step.on{opacity:1;visibility:visible;transform:none;pointer-events:auto;transition-delay:0s}
+.cs-step.past{transform:translate3d(0,-34px,0)}
+.cs-titulo{font-size:clamp(2.6rem,1rem + 5.4vw,5.4rem);font-weight:900;font-stretch:125%;line-height:.95;letter-spacing:-.025em;color:var(--branco);max-width:14ch;text-wrap:balance}
+.cs-titulo--m{font-size:clamp(2.3rem,1rem + 4.6vw,4.4rem);max-width:15ch}
+.cs-lado{display:grid;gap:var(--s-5);padding-bottom:.4rem}
+.cs-texto{font-size:var(--t-18);line-height:1.55;color:rgba(243,246,248,.9);max-width:40ch}
+.cs-acoes{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-3) var(--s-5)}
+.cs-link{color:var(--branco);min-height:44px}
+
+/* marcadores presos à imagem */
+.cs-pins{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .7s var(--ease)}
+.cs-pins.on{opacity:1}
+.cs-pin{position:absolute;left:0;top:0;will-change:transform}
+.cs-pin::before{content:"";position:absolute;left:-9px;top:-9px;width:18px;height:18px;border:2px solid var(--gulf);border-radius:50%;background:rgba(16,24,32,.35)}
+.cs-pin::after{content:"";position:absolute;left:-3px;top:-3px;width:6px;height:6px;border-radius:50%;background:var(--laranja)}
+.cs-pin i{position:absolute;left:10px;top:-1px;width:40px;height:2px;background:var(--gulf)}
+.cs-pin span{position:absolute;left:58px;top:-.8em;white-space:nowrap;padding:.15rem .55rem;border-radius:var(--r-1);background:var(--asfalto);font-size:var(--t-14);font-weight:700;color:var(--branco)}
+
+/* progresso vertical e convite para rolar */
+.cs-trilho{position:absolute;right:calc(var(--gut) / 2);top:50%;transform:translateY(-50%);width:3px;height:min(30vh,260px);border-radius:2px;background:rgba(255,255,255,.18);pointer-events:none}
+.cs-trilho span{display:block;width:100%;height:0;border-radius:2px;background:linear-gradient(var(--gulf),var(--laranja))}
+.cs-trilho em{position:absolute;right:12px;top:-3.4rem;font-style:normal;font-size:var(--t-14);font-weight:700;color:rgba(255,255,255,.75);writing-mode:vertical-rl;transform:rotate(180deg);transition:opacity .5s}
+.cs-moved .cs-trilho em{opacity:0}
+
+.cs-carga{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.1);transition:opacity .8s;pointer-events:none}
+.cs-carga.fim{opacity:0}
+.cs-carga b{display:block;height:100%;width:0;background:var(--gulf);transition:width .3s}
+
+@media (max-width:760px){
+  .cs{height:340vh}
+  .cs-canvas{height:62svh;height:62vh;bottom:auto}
+  .cs-shade{background:linear-gradient(to bottom,rgba(16,24,32,0) 30%,rgba(16,24,32,.7) 50%,var(--asfalto) 62%)}
+  .cs-step{grid-template-columns:1fr;row-gap:var(--s-4);bottom:6.5rem}
+  .cs-titulo{font-size:clamp(2.3rem,11vw,3.4rem)}
+  .cs-titulo--m{font-size:clamp(1.9rem,8.4vw,2.6rem)}
+  .cs-pins{display:none}
+  .cs-trilho{height:20vh;right:8px}
+  .cs-trilho em{display:none}
+}
+
+/* movimento reduzido ou sem JavaScript: uma imagem fixa e os textos em sequência */
+html:not(.js) .cs,.cs.cs-static{height:auto}
+html:not(.js) .cs-stage,.cs.cs-static .cs-stage{position:relative;top:auto;height:auto;min-height:92svh;display:flex;flex-direction:column;justify-content:flex-end}
+html:not(.js) .cs-canvas,.cs.cs-static .cs-canvas{display:none}
+.cs.cs-static .cs-stage{background-size:cover;background-position:center 60%;background-repeat:no-repeat}
+html:not(.js) .cs-step:not(:first-child),.cs.cs-static .cs-step:not(:first-child){display:none}
+html:not(.js) .cs-fallback{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+html:not(.js) .cs-copy,.cs.cs-static .cs-copy{position:relative;inset:auto;padding:16rem 0 9rem}
+html:not(.js) .cs-step,.cs.cs-static .cs-step{position:relative;left:auto;right:auto;bottom:auto;margin:0 var(--gut) var(--s-7);opacity:1;visibility:visible;transform:none}
+html:not(.js) .cs-pins,.cs.cs-static .cs-pins,html:not(.js) .cs-trilho,.cs.cs-static .cs-trilho,html:not(.js) .cs-carga,.cs.cs-static .cs-carga{display:none}

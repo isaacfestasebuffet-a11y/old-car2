@@ -1,0 +1,41 @@
+/* OLD CAR — caixa de entrada do vendedor (lista, conversa e dados do interesse). */
+.inbox{display:grid;grid-template-columns:320px minmax(0,1fr) 280px;gap:var(--s-4);align-items:start}
+.inbox:not(.inbox--aberta){grid-template-columns:320px minmax(0,1fr)}
+.inbox-lista{padding:var(--s-4);position:sticky;top:92px;max-height:calc(100vh - 110px);display:flex;flex-direction:column}
+.inbox-lista .cartao-cab{margin-bottom:var(--s-3)}
+.inbox-busca{margin-bottom:var(--s-3)}
+.inbox-itens{list-style:none;overflow-y:auto;margin:0 calc(var(--s-2) * -1)}
+.inbox-itens a{display:grid;grid-template-columns:40px 1fr auto;gap:var(--s-3);align-items:center;padding:var(--s-3) var(--s-2);border-radius:var(--r-2);text-decoration:none}
+.inbox-itens a:hover{background:var(--nevoa)}
+.inbox-itens a[aria-current=true]{background:var(--gulf-tinta)}
+.inbox-itens a.nova .ib-txt b::after{content:"";display:inline-block;width:8px;height:8px;margin-left:.4rem;border-radius:50%;background:var(--laranja);vertical-align:middle}
+.ib-av{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--asfalto);color:var(--branco);font-weight:800;flex:none}
+.ib-av--g{width:44px;height:44px;background:var(--laranja);color:var(--asfalto)}
+.ib-txt{display:grid;min-width:0}
+.ib-txt b{font-size:var(--t-14)}
+.ib-txt small{font-size:var(--t-12);color:var(--gulf-forte);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib-txt em{font-style:normal;font-size:var(--t-14);color:var(--texto-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib-meta{display:grid;justify-items:end;gap:.3rem;font-size:var(--t-12);color:var(--texto-3)}
+.inbox-nada{padding:var(--s-4);text-align:center;color:var(--texto-3);font-size:var(--t-14)}
+.inbox-conversa .chat-painel{height:calc(100vh - 140px);min-height:480px}
+.inbox-voltar{display:none;margin-bottom:var(--s-3);min-height:44px}
+.inbox-escolha{background:var(--branco);min-height:420px;align-content:center}
+.respostas{display:flex;flex-wrap:wrap;gap:.4rem;padding:0 var(--s-3) var(--s-3);background:var(--branco)}
+.respostas button{min-height:36px;padding:.3rem .75rem;border:1.5px solid var(--linha);border-radius:var(--r-pilula);background:var(--branco);font-size:var(--t-14);font-weight:650;color:var(--texto-2);cursor:pointer}
+.respostas button:hover{border-color:var(--asfalto);color:var(--asfalto)}
+.inbox-info{display:grid;gap:var(--s-3);padding:var(--s-4);position:sticky;top:92px}
+.inbox-info img{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:var(--r-2);background:var(--nevoa)}
+.inbox-info h2{font-size:var(--t-18);font-stretch:110%}
+.inbox-preco{font-size:var(--t-24);font-weight:900;font-stretch:112%}
+.inbox-info .tag{justify-self:start}
+.inbox-status{display:grid;gap:var(--s-2);padding-top:var(--s-3);border-top:1px solid var(--linha)}
+.inbox-links{display:grid;gap:var(--s-2);justify-items:start}
+@media (max-width:1300px){.inbox{grid-template-columns:300px minmax(0,1fr)}.inbox-info{grid-column:2;position:static}}
+@media (max-width:860px){
+  .inbox,.inbox:not(.inbox--aberta){grid-template-columns:1fr}
+  .inbox--aberta .inbox-lista{display:none}
+  .inbox-lista{position:static;max-height:none}
+  .inbox-info{grid-column:auto}
+  .inbox-voltar{display:inline-flex}
+  .inbox:not(.inbox--aberta) .inbox-conversa{display:none}
+}

@@ -1,0 +1,65 @@
+/* OLD CAR — busca de veículos (filtros à esquerda, resultados à direita; gaveta no celular). */
+
+.cat-topo{background:var(--nevoa);padding-bottom:var(--s-5);border-bottom:1px solid var(--linha)}
+.cat-topo .pg-titulo{margin:var(--s-2) 0 var(--s-5)}
+.cat-atalhos{display:flex;gap:.5rem;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.cat-atalhos::-webkit-scrollbar{display:none}
+.cat-atalhos a{flex:none;display:inline-flex;align-items:center;gap:.5rem;min-height:44px;padding:.4rem 1rem;border-radius:var(--r-pilula);background:var(--branco);border:1.5px solid var(--linha);
+  font-weight:700;font-size:var(--t-14);text-decoration:none;color:var(--texto-2);transition:border-color var(--rapido),background-color var(--rapido),color var(--rapido)}
+.cat-atalhos a:hover{border-color:var(--asfalto);color:var(--asfalto)}
+.cat-atalhos a[aria-current=page]{background:var(--asfalto);border-color:var(--asfalto);color:var(--branco)}
+.cat-atalhos .num{font-size:var(--t-12);opacity:.75}
+
+.cat-corpo{display:grid;grid-template-columns:290px minmax(0,1fr);gap:var(--s-7);padding-block:var(--s-6) var(--s-9);align-items:start}
+
+/* ---------- filtros ---------- */
+.filtros{position:sticky;top:calc(var(--cab-h) + var(--s-4));max-height:calc(100vh - var(--cab-h) - var(--s-6));overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.filtros-form{display:grid;gap:var(--s-5);padding-right:var(--s-2)}
+.filtros-topo{display:flex;align-items:center;justify-content:space-between}
+.filtros-topo h2{font-size:var(--t-24);font-stretch:118%}
+.filtros-fechar{display:none}
+.busca-linha{position:relative}
+.busca-linha svg{position:absolute;left:.85rem;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--texto-3);pointer-events:none}
+.busca-linha input{padding-left:2.5rem!important}
+.grupo{border:0;margin:0;padding:0;display:grid;gap:.55rem;min-width:0}
+.grupo legend{padding:0;margin-bottom:.55rem;font-size:var(--t-14);font-weight:700}
+.par{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-2)}
+.pilulas{display:flex;flex-wrap:wrap;gap:.4rem}
+.pilulas label{cursor:pointer}
+.pilulas input{position:absolute;opacity:0;pointer-events:none}
+.pilulas span{display:inline-flex;align-items:center;min-height:40px;padding:.35rem .85rem;border-radius:var(--r-pilula);border:1.5px solid var(--linha);font-size:var(--t-14);font-weight:650;color:var(--texto-2);
+  transition:border-color var(--rapido),background-color var(--rapido),color var(--rapido)}
+.pilulas label:hover span{border-color:var(--asfalto)}
+.pilulas input:checked+span{background:var(--asfalto);border-color:var(--asfalto);color:var(--branco)}
+.pilulas input:focus-visible+span{outline:3px solid var(--foco);outline-offset:2px}
+.filtros-acoes{display:grid;gap:var(--s-2);position:sticky;bottom:0;padding-block:var(--s-3);background:linear-gradient(to top,var(--branco) 70%,rgba(255,255,255,0))}
+
+/* ---------- resultados ---------- */
+.res-barra{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s-3);margin-bottom:var(--s-4)}
+.res-total{font-size:var(--t-20);font-stretch:110%;font-weight:800}
+.res-ferramentas{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-2)}
+.filtros-abrir{display:none}
+.so-favoritos[aria-pressed=true]{background:var(--laranja-tinta);border-color:var(--laranja);color:#8A3A06}
+.so-favoritos[aria-pressed=true] svg{fill:currentColor}
+.ordem{display:flex;align-items:center;gap:.5rem;font-size:var(--t-14);font-weight:700}
+.ordem select{min-height:40px;width:auto;padding:.35rem 2.2rem .35rem .75rem;font-size:var(--t-14);border:1.5px solid var(--linha-forte);border-radius:var(--r-2);appearance:none;cursor:pointer;
+  background:var(--branco) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23101820' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right .65rem center/14px}
+.chips{display:flex;flex-wrap:wrap;gap:.45rem;list-style:none;margin-bottom:var(--s-5)}
+.chips a{display:inline-flex;align-items:center;gap:.4rem;min-height:36px;padding:.3rem .5rem .3rem .85rem;border-radius:var(--r-pilula);background:var(--gulf-tinta);color:#1F5A79;font-size:var(--t-14);font-weight:700;text-decoration:none}
+.chips a svg{width:16px;height:16px}
+.chips a:hover{background:#D3EAF6}
+.grade-res{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+.carta.fora-fav{display:none}
+.vazio-acoes{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--s-2);margin-top:var(--s-2)}
+
+/* ---------- celular: filtros viram gaveta ---------- */
+@media (max-width:960px){
+  .cat-corpo{grid-template-columns:1fr}
+  .filtros{position:fixed;z-index:var(--z-gaveta);top:0;bottom:0;left:0;width:min(92vw,400px);max-height:none;background:var(--branco);padding:var(--s-4) var(--s-4) 0;
+    transform:translateX(-102%);transition:transform var(--medio) var(--ease);box-shadow:var(--sombra-3);visibility:hidden}
+  .filtros.aberto{transform:none;visibility:visible}
+  .filtros-fundo{position:fixed;inset:0;z-index:calc(var(--z-gaveta) - 1);background:rgba(16,24,32,.5)}
+  .filtros-fechar{display:inline-grid}
+  .filtros-abrir{display:inline-flex}
+}
+@media (min-width:961px){.filtros-fundo{display:none!important}}

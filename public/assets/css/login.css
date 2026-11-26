@@ -1,0 +1,33 @@
+/* OLD CAR — telas de entrar e criar conta. */
+.auth{min-height:100vh;background:var(--branco)}
+.auth-grade{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);min-height:100vh}
+.auth-form-lado{display:flex;flex-direction:column;gap:var(--s-6);padding:var(--s-6) clamp(1.25rem,5vw,5rem)}
+.auth-logo{display:inline-flex;align-items:center;gap:.6rem;text-decoration:none;color:var(--asfalto);align-self:flex-start}
+.auth-logo svg{width:40px;height:40px}
+.auth-logo span{font-size:1.45rem;font-weight:900;font-stretch:125%;letter-spacing:.02em}
+.auth-logo b{font-weight:300;margin-left:.18em}
+.auth-caixa{width:100%;max-width:420px;margin:auto 0;display:grid;gap:var(--s-5)}
+.auth-caixa h1{font-size:var(--t-44);font-stretch:122%;font-weight:900}
+.auth-sub{color:var(--texto-2);font-size:var(--t-18);margin-top:calc(var(--s-3) * -1)}
+.auth-campos{display:grid;gap:var(--s-4)}
+.auth-campos .btn{margin-top:var(--s-2)}
+.auth-ou{display:flex;align-items:center;gap:var(--s-3);color:var(--texto-3);font-size:var(--t-14)}
+.auth-ou::before,.auth-ou::after{content:"";flex:1;height:1px;background:var(--linha)}
+.btn-google{display:flex;align-items:center;justify-content:center;gap:.7rem;min-height:50px;border:1.5px solid var(--linha-forte);border-radius:var(--r-2);font-weight:700;text-decoration:none;color:var(--asfalto);background:var(--branco)}
+.btn-google:hover{border-color:var(--asfalto)}
+.auth-troca{color:var(--texto-2)}
+.auth-voltar{color:var(--texto-2);font-size:var(--t-14);align-self:flex-start;min-height:44px}
+.auth-voltar svg{transition:transform var(--rapido)}
+.auth-voltar:hover svg{transform:translateX(-4px)}
+
+.auth-lado{position:relative;display:flex;flex-direction:column;justify-content:flex-end;padding:var(--s-6);background:var(--asfalto);overflow:hidden;color:var(--branco)}
+.auth-lado::before{content:"";position:absolute;inset:0 0 auto;height:8px;background:linear-gradient(to bottom,var(--gulf) 0 50%,var(--laranja) 50% 100%);z-index:2}
+.auth-mosaico{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:6px}
+.auth-foto{margin:0;overflow:hidden;background:var(--asfalto-2)}
+.auth-foto img{width:100%;height:100%;object-fit:cover;opacity:.85;transform:scale(1.04);animation:mosaico 12s var(--ease) infinite alternate}
+.auth-foto--2 img{animation-delay:-3s}.auth-foto--3 img{animation-delay:-6s}.auth-foto--4 img{animation-delay:-9s}
+@keyframes mosaico{to{transform:scale(1.12)}}
+.auth-lado::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(16,24,32,.96) 0,rgba(16,24,32,.6) 38%,rgba(16,24,32,.15) 70%)}
+.auth-lado-txt{position:relative;z-index:1;display:grid;gap:var(--s-4);max-width:30rem}
+.auth-frase{font-size:clamp(1.6rem,1rem + 1.8vw,2.4rem);font-weight:850;font-stretch:118%;line-height:1.08}
+@media (max-width:900px){.auth-grade{grid-template-columns:1fr}.auth-lado{display:none}.auth-caixa{margin:var(--s-4) 0}}

@@ -1,0 +1,11 @@
+User-agent: *
+Disallow: /index.php?controller=auth
+Disallow: /index.php?controller=usuario
+Disallow: /index.php?controller=produto
+Disallow: /index.php?controller=cliente
+Disallow: /index.php?controller=entrada
+Disallow: /index.php?controller=venda
+Disallow: /index.php?controller=relatorio
+Disallow: /index.php?controller=categoria
+Disallow: /index.php?controller=chat
+Disallow: /uploads/

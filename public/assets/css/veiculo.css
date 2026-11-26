@@ -1,0 +1,103 @@
+/* OLD CAR — página do veículo: galeria, painel de compra, ficha, simulador e tela cheia. */
+
+.veiculo{padding-bottom:var(--s-9)}
+.vei-grade{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:var(--s-7);align-items:start}
+
+/* ---------- galeria ---------- */
+.galeria{min-width:0}
+.gal-palco{position:relative;aspect-ratio:3/2;border-radius:var(--r-4);overflow:hidden;background:var(--nevoa)}
+.gal-slide{position:absolute;inset:0;margin:0;opacity:0;transform:scale(1.025);transition:opacity var(--lento) var(--ease),transform 900ms var(--ease)}
+.gal-slide.ativo{opacity:1;transform:none}
+.gal-slide img{width:100%;height:100%;object-fit:cover}
+.gal-seta{position:absolute;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:48px;height:48px;border:0;border-radius:50%;background:rgba(255,255,255,.94);color:var(--asfalto);cursor:pointer;box-shadow:var(--sombra-2);transition:background-color var(--rapido),transform var(--rapido)}
+.gal-seta svg{width:22px;height:22px}
+.gal-seta:hover{background:var(--laranja)}
+.gal-ant{left:14px}.gal-prox{right:14px}
+.gal-ampliar{position:absolute;right:14px;bottom:14px;display:inline-flex;align-items:center;gap:.45rem;min-height:40px;padding:0 .85rem;border:0;border-radius:var(--r-pilula);background:rgba(16,24,32,.78);color:var(--branco);font-weight:700;font-size:var(--t-14);cursor:pointer}
+.gal-ampliar svg{width:17px;height:17px}
+.gal-ampliar:hover{background:var(--asfalto)}
+.gal-status{position:absolute;left:14px;top:14px}
+.gal-miniaturas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s-3);margin-top:var(--s-3)}
+.gal-mini{padding:0;border:2.5px solid transparent;border-radius:var(--r-3);overflow:hidden;cursor:pointer;background:var(--nevoa);aspect-ratio:3/2;transition:border-color var(--rapido),opacity var(--rapido);opacity:.72}
+.gal-mini img{width:100%;height:100%;object-fit:cover}
+.gal-mini:hover{opacity:1}
+.gal-mini[aria-current=true]{border-color:var(--laranja);opacity:1}
+.gal-credito{display:flex;align-items:center;gap:.45rem;margin-top:var(--s-3);font-size:var(--t-12);color:var(--texto-3)}
+.gal-credito svg{width:15px;height:15px;flex:none}
+.gal-credito a{color:inherit}
+.gal-credito a:hover{color:var(--asfalto)}
+
+/* ---------- painel ---------- */
+.vei-painel{position:sticky;top:calc(var(--cab-h) + var(--s-5));display:grid;gap:var(--s-4);padding:var(--s-6);border:1px solid var(--linha);border-radius:var(--r-4);background:var(--branco);box-shadow:var(--sombra-2)}
+.vei-etiquetas{display:flex;flex-wrap:wrap;gap:.4rem}
+.vei-nome{font-size:clamp(1.8rem,1.2rem + 1.8vw,2.6rem);font-weight:900;font-stretch:118%;line-height:1.02}
+.vei-resumo{display:flex;flex-wrap:wrap;gap:.4rem 1.1rem;list-style:none;color:var(--texto-2);font-weight:600}
+.vei-resumo li{display:inline-flex;align-items:center;gap:.4rem}
+.vei-resumo svg{width:18px;height:18px;color:var(--gulf-forte)}
+.vei-preco{font-size:clamp(2rem,1.4rem + 1.8vw,2.8rem);font-weight:900;font-stretch:115%;letter-spacing:-.01em;line-height:1;padding-top:var(--s-3);border-top:1px solid var(--linha)}
+.vei-parcela{font-size:var(--t-14);color:var(--texto-2);margin-top:-.5rem}
+.vei-acao{display:grid;gap:var(--s-3)}
+.vei-acao .selo{margin-left:.25rem}
+.vei-nota{display:flex;gap:.45rem;align-items:flex-start;font-size:var(--t-14);color:var(--texto-2);line-height:1.5}
+.vei-nota svg{width:18px;height:18px;flex:none;color:var(--ok);margin-top:1px}
+.vei-extra{display:flex;flex-wrap:wrap;gap:var(--s-2)}
+.vei-extra [aria-pressed=true]{background:var(--laranja-tinta);border-color:var(--laranja);color:#8A3A06}
+.vei-extra [aria-pressed=true] svg{fill:currentColor}
+.vei-garantias{list-style:none;display:grid;gap:.6rem;padding-top:var(--s-4);border-top:1px solid var(--linha);font-size:var(--t-14);color:var(--texto-2)}
+.vei-garantias li{display:flex;gap:.6rem;align-items:flex-start}
+.vei-garantias svg{width:18px;height:18px;flex:none;color:var(--gulf-forte);margin-top:2px}
+.vei-acao.trocou{animation:trocou .6s var(--ease)}
+@keyframes trocou{from{opacity:0;transform:translateY(8px)}}
+
+/* ---------- informações ---------- */
+.vei-info{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:var(--s-5) var(--s-7);margin-top:var(--s-8)}
+.vei-bloco{display:grid;gap:var(--s-4);align-content:start}
+.vei-bloco h2{font-size:var(--t-32);font-stretch:118%}
+.vei-desc{font-size:var(--t-18);line-height:1.7;color:var(--texto-2);max-width:68ch}
+.vei-bloco:nth-child(2){grid-row:span 2}
+.ficha{display:grid;grid-template-columns:1fr;margin:0;border:1px solid var(--linha);border-radius:var(--r-3);overflow:hidden}
+.ficha>div{display:flex;justify-content:space-between;gap:var(--s-4);padding:.8rem 1rem;border-bottom:1px solid var(--linha)}
+.ficha>div:nth-child(even){background:var(--nevoa)}
+.ficha>div:last-child{border-bottom:0}
+.ficha dt{display:flex;align-items:center;gap:.55rem;color:var(--texto-2);font-size:var(--t-14);font-weight:600}
+.ficha dt svg{width:17px;height:17px;color:var(--gulf-forte)}
+.ficha dd{margin:0;font-weight:750;text-align:right}
+
+/* ---------- simulador ---------- */
+.simulador{padding:var(--s-6);border-radius:var(--r-4);background:var(--asfalto);color:var(--sobre-escuro)}
+.simulador h2{color:var(--branco)}
+.simulador .ajuda{color:var(--sobre-escuro-3)}
+.simulador .campo>label{color:var(--branco)}
+.sim-grade{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:var(--s-4);align-items:start}
+.sim-grade input[type=range]{width:100%;margin-top:.6rem;accent-color:var(--laranja)}
+.sim-resultado{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:baseline;gap:.4rem 1rem;padding:var(--s-4) var(--s-5);border-radius:var(--r-3);background:var(--asfalto-3)}
+.sim-rot{color:var(--sobre-escuro-2);font-weight:650}
+.sim-valor{font-size:var(--t-32);font-weight:900;font-stretch:115%;color:var(--gulf)}
+.sim-total{width:100%;font-size:var(--t-14);color:var(--sobre-escuro-3)}
+@media (max-width:640px){.sim-grade{grid-template-columns:1fr}}
+
+.vei-similares{margin-top:var(--s-9)}
+
+/* ---------- tela cheia ---------- */
+.lightbox{position:fixed;inset:0;z-index:var(--z-modal);display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:var(--s-3);padding:var(--s-6) var(--s-4);background:rgba(10,14,18,.94);animation:lbIn var(--medio) var(--ease)}
+.lightbox[hidden]{display:none}
+@keyframes lbIn{from{opacity:0}}
+.lb-img{max-width:100%;max-height:82vh;margin:auto;border-radius:var(--r-2);object-fit:contain}
+.lb-fechar{position:absolute;top:var(--s-4);right:var(--s-4)}
+.lightbox .icone-btn{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.25);color:var(--branco)}
+.lightbox .icone-btn:hover{background:var(--laranja);border-color:var(--laranja);color:var(--asfalto)}
+.lb-legenda{grid-column:1/-1;text-align:center;color:var(--sobre-escuro-2);font-size:var(--t-14)}
+
+@media (max-width:1000px){
+  .vei-grade,.vei-info{grid-template-columns:1fr}
+  .vei-painel{position:static}
+  .vei-bloco:nth-child(2){grid-row:auto}
+}
+@media (max-width:560px){
+  .vei-painel{padding:var(--s-4)}
+  .gal-palco{border-radius:var(--r-3)}
+  .gal-seta{width:42px;height:42px}
+  .lightbox{grid-template-columns:1fr;padding:var(--s-8) var(--s-2)}
+  .lb-ant,.lb-prox{position:absolute;bottom:var(--s-5)}
+  .lb-ant{left:30%}.lb-prox{right:30%}
+}
