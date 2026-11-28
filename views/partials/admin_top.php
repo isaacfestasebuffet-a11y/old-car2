@@ -43,9 +43,9 @@ $menu = [
 <title><?= e($adminTitulo) ?> — Painel OLD CAR</title>
 <link rel="icon" type="image/svg+xml" href="public/assets/img/logo-oldcar-icon.svg">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="public/assets/fonts/archivo-latin-wdth-normal.woff2">
-<link rel="stylesheet" href="public/assets/css/oc-core.css">
-<link rel="stylesheet" href="public/assets/css/admin-shell.css">
-<?php foreach ($adminCss as $arq): ?><link rel="stylesheet" href="public/assets/css/<?= e($arq) ?>.css"><?php endforeach; ?>
+<link rel="stylesheet" href="<?= e(asset('css/oc-core.css')) ?>">
+<link rel="stylesheet" href="<?= e(asset('css/admin-shell.css')) ?>">
+<?php foreach ($adminCss as $arq): ?><link rel="stylesheet" href="<?= e(asset('css/' . $arq . '.css')) ?>"><?php endforeach; ?>
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body class="adm">

@@ -13,8 +13,8 @@ $vitrine = $vitrine ?? [];
 <title>Entrar — OLD CAR</title>
 <link rel="icon" type="image/svg+xml" href="public/assets/img/logo-oldcar-icon.svg">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="public/assets/fonts/archivo-latin-wdth-normal.woff2">
-<link rel="stylesheet" href="public/assets/css/oc-core.css">
-<link rel="stylesheet" href="public/assets/css/login.css">
+<link rel="stylesheet" href="<?= e(asset('css/oc-core.css')) ?>">
+<link rel="stylesheet" href="<?= e(asset('css/login.css')) ?>">
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body class="auth">
@@ -57,6 +57,6 @@ $vitrine = $vitrine ?? [];
   </section>
   <?php require __DIR__ . '/partials/auth_lado.php'; ?>
 </main>
-<script src="public/assets/js/oc-ui.js" defer></script>
+<script src="<?= e(asset('js/oc-ui.js')) ?>" defer></script>
 </body>
 </html>

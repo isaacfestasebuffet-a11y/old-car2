@@ -31,6 +31,15 @@ function rota(string $controller, string $action = 'index', array $params = []):
     return 'index.php?' . http_build_query(array_merge(['controller' => $controller, 'action' => $action], $params));
 }
 
+// Endereço de um arquivo de public/assets com a data da última mudança: asset('js/veiculo.js').
+// O "?v=" muda sempre que o arquivo muda, e o navegador baixa a versão nova em vez de usar a guardada.
+function asset(string $caminho): string
+{
+    $arquivo = dirname(__DIR__) . '/public/assets/' . $caminho;
+    $versao = is_file($arquivo) ? filemtime($arquivo) : false;
+    return 'public/assets/' . $caminho . ($versao ? '?v=' . $versao : '');
+}
+
 function moeda($valor, bool $centavos = false): string
 {
     return 'R$ ' . number_format((float)$valor, $centavos ? 2 : 0, ',', '.');

@@ -64,9 +64,9 @@ $conta = function (bool $gaveta) use ($logado, $ehAdmin, $primeiroNome, $naoLida
 <link rel="preload" as="font" type="font/woff2" crossorigin href="public/assets/fonts/archivo-latin-wdth-normal.woff2">
 <?php foreach ($preload ?? [] as $pre): ?><link rel="preload" as="image" href="<?= e($pre) ?>" fetchpriority="high"><?php endforeach; ?>
 <link rel="preconnect" href="https://upload.wikimedia.org" crossorigin>
-<link rel="stylesheet" href="public/assets/css/oc-core.css">
-<link rel="stylesheet" href="public/assets/css/site.css">
-<?php foreach ($css as $arq): ?><link rel="stylesheet" href="public/assets/css/<?= e($arq) ?>.css"><?php endforeach; ?>
+<link rel="stylesheet" href="<?= e(asset('css/oc-core.css')) ?>">
+<link rel="stylesheet" href="<?= e(asset('css/site.css')) ?>">
+<?php foreach ($css as $arq): ?><link rel="stylesheet" href="<?= e(asset('css/' . $arq . '.css')) ?>"><?php endforeach; ?>
 <?php if (!empty($jsonLd)): ?><script type="application/ld+json"><?= json_encode($jsonLd, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) ?></script><?php endif; ?>
 <script>document.documentElement.classList.add('js')</script>
 </head>
