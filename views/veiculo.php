@@ -147,7 +147,8 @@ require __DIR__ . '/partials/site_header.php';
         </dl>
       </section>
 
-      <section class="vei-bloco simulador" id="simulador" aria-labelledby="sim-titulo" data-preco="<?= (float)$v['preco'] ?>">
+      <?php $taxaJuros = 1.49; /* juros fixos do simulador, em % ao mês: o cliente não altera */ ?>
+      <section class="vei-bloco simulador" id="simulador" aria-labelledby="sim-titulo" data-preco="<?= (float)$v['preco'] ?>" data-taxa="<?= $taxaJuros ?>">
         <h2 id="sim-titulo">Simule as parcelas</h2>
         <p class="ajuda">Conta aproximada pela tabela Price. A taxa e as condições finais são combinadas com o vendedor.</p>
         <div class="sim-grade">
@@ -163,10 +164,10 @@ require __DIR__ . '/partials/site_header.php';
             </select>
           </div>
           <div class="campo">
-            <label for="sim-taxa">Juros ao mês (%)</label>
-            <input id="sim-taxa" inputmode="decimal" value="1,49">
+            <span class="rotulo" id="sim-taxa-rot">Juros ao mês</span>
+            <p class="sim-taxa" aria-labelledby="sim-taxa-rot"><strong class="num"><?= e(number_format($taxaJuros, 2, ',', '.')) ?>%</strong> <small>taxa fixa</small></p>
           </div>
-          <output class="sim-resultado" for="sim-entrada sim-prazo sim-taxa" aria-live="polite">
+          <output class="sim-resultado" for="sim-entrada sim-prazo" aria-live="polite">
             <span class="sim-rot">Parcela estimada</span>
             <strong class="sim-valor num" data-sim-parcela>—</strong>
             <span class="sim-total" data-sim-total></span>

@@ -67,7 +67,9 @@
 .simulador{padding:var(--s-6);border-radius:var(--r-4);background:var(--asfalto);color:var(--sobre-escuro)}
 .simulador h2{color:var(--branco)}
 .simulador .ajuda{color:var(--sobre-escuro-3)}
-.simulador .campo>label{color:var(--branco)}
+.simulador .campo>label,.simulador .rotulo{color:var(--branco)}
+.sim-taxa{display:flex;align-items:center;gap:.6rem;min-height:48px;margin:0;padding:.65rem .9rem;border-radius:var(--r-2);background:var(--asfalto-3);color:var(--branco);font-size:var(--t-16)}
+.sim-taxa small{font-size:var(--t-14);color:var(--sobre-escuro-3)}
 .sim-grade{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:var(--s-4);align-items:start}
 .sim-grade input[type=range]{width:100%;margin-top:.6rem;accent-color:var(--laranja)}
 .sim-resultado{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:baseline;gap:.4rem 1rem;padding:var(--s-4) var(--s-5);border-radius:var(--r-3);background:var(--asfalto-3)}

@@ -104,14 +104,15 @@
   var sim = $('.simulador');
   if (sim) {
     var preco = parseFloat(sim.getAttribute('data-preco')) || 0;
-    var entrada = $('#sim-entrada'), faixa = $('[data-sim-faixa]'), prazo = $('#sim-prazo'), taxa = $('#sim-taxa');
+    var taxaFixa = (parseFloat(sim.getAttribute('data-taxa')) || 0) / 100;  /* juros fixos, definidos na página */
+    var entrada = $('#sim-entrada'), faixa = $('[data-sim-faixa]'), prazo = $('#sim-prazo');
     var saida = $('[data-sim-parcela]'), totalEl = $('[data-sim-total]');
     var reais = function (v) { return 'R$ ' + Math.round(v).toLocaleString('pt-BR'); };
     var numero = function (s) { return parseFloat(String(s).replace(/\./g, '').replace(',', '.')) || 0; };
     var calcular = function () {
       var e = Math.min(numero(entrada.value), preco);
       var n = parseInt(prazo.value, 10) || 36;
-      var i = numero(taxa.value) / 100;
+      var i = taxaFixa;
       var financiado = Math.max(preco - e, 0);
       if (financiado <= 0) { saida.textContent = 'À vista'; totalEl.textContent = 'A entrada cobre o valor do carro.'; return; }
       var parcela = i > 0 ? financiado * i / (1 - Math.pow(1 + i, -n)) : financiado / n;
@@ -129,7 +130,6 @@
       calcular();
     });
     prazo.addEventListener('change', calcular);
-    taxa.addEventListener('input', function () { taxa.value = taxa.value.replace(/[^\d,]/g, '').slice(0, 5); calcular(); });
     calcular();
   }
 
