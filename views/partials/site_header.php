@@ -94,6 +94,7 @@ $conta = function (bool $gaveta) use ($logado, $ehAdmin, $primeiroNome, $naoLida
         <a href="<?= rota('catalogo', 'index', ['categoria' => (int)$mc['id']]) ?>"<?= $categoriaAtiva === (int)$mc['id'] ? ' aria-current="page"' : '' ?>><?= e($mc['nome']) ?></a>
       <?php endforeach; ?>
       <a href="index.php#como-funciona">Como funciona</a>
+      <a href="<?= rota('atendimento') ?>"<?= $pagina === 'atendimento' ? ' aria-current="page"' : '' ?>>Atendimento</a>
     </nav>
 
     <div class="cab-acoes">
@@ -117,6 +118,7 @@ $conta = function (bool $gaveta) use ($logado, $ehAdmin, $primeiroNome, $naoLida
         <a href="<?= rota('catalogo', 'index', ['categoria' => (int)$mc['id']]) ?>"><?= e($mc['nome']) ?></a>
       <?php endforeach; ?>
       <a href="index.php#como-funciona" data-fecha-gaveta>Como funciona</a>
+      <a href="<?= rota('atendimento') ?>">Central de Atendimento</a>
     </nav>
     <div class="gaveta-conta"><?= $conta(true) ?></div>
   </div>

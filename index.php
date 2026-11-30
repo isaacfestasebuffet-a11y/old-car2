@@ -34,6 +34,7 @@ $controllers = [
     'relatorio' => 'RelatorioController',
     'categoria' => 'CategoriaController',
     'chat'      => 'ChatController',
+    'atendimento' => 'AtendimentoController',
 ];
 
 if (!isset($controllers[$controller])) {
@@ -60,6 +61,7 @@ $csrfActions = [
     'venda'     => ['store', 'status', 'interesse_status', 'excluir'],
     'categoria' => ['salvar', 'toggle'],
     'catalogo'  => ['interesse', 'cancelar_interesse'],
+    'atendimento' => ['perguntar', 'nova'],
 ];
 
 if (in_array($action, $csrfActions[$controller] ?? [], true)) {

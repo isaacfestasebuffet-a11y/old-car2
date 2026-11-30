@@ -31,6 +31,7 @@ $catsRodape = $menuCategorias ?? [];
       <h2>Onde estamos</h2>
       <p>Nova Iguaçu, Rio de Janeiro</p>
       <p>Atendimento pelo chat de cada anúncio</p>
+      <a href="<?= rota('atendimento') ?>">Central de Atendimento</a>
     </div>
   </div>
   <div class="wrap rodape-base">
