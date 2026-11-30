@@ -98,7 +98,7 @@ $conta = function (bool $gaveta) use ($logado, $ehAdmin, $primeiroNome, $naoLida
 
     <div class="cab-acoes">
       <a class="icone-btn cab-busca" href="<?= rota('catalogo') ?>#busca" aria-label="Buscar veículos"><?= icone('busca') ?></a>
-      <a class="btn btn-acao cab-cta" href="<?= rota('catalogo') ?>">Ver estoque</a>
+      <a class="btn btn-acao cab-cta" href="<?= rota('catalogo') ?>">Ver catálogo</a>
       <button type="button" class="icone-btn cab-menu" aria-label="Abrir menu" aria-expanded="false" aria-controls="gaveta"><?= icone('menu') ?></button>
     </div>
   </div>
