@@ -21,14 +21,77 @@ Feito em **PHP 8 + MySQL/MariaDB + HTML, CSS e JavaScript puros** (sem framework
 **Diagramas do projeto** (casos de uso, classes, sequência, MER, DER, MVC, 5W2H, paleta e wireframes): pasta [`docs/diagramas/`](docs/diagramas/).
 
 **Neste guia:**
+[Minimundo](#minimundo) ·
 [Como rodar no XAMPP](#como-rodar-no-xampp) ·
 [Acessos](#acessos) ·
-[Como usar o site](#como-usar-o-site-passo-a-passo) ·
+[Manual do usuário](#manual-do-usuário) ·
+[O que tem no site](#o-que-tem-no-site) ·
+[Estrutura](#estrutura) ·
+[Bot de atendimento (como foi feito)](#bot-de-atendimento-como-foi-feito) ·
 [Login com Google (passo a passo)](#login-com-google-passo-a-passo) ·
 [Pagamento com Asaas](#pagamento-com-asaas-passo-a-passo) ·
-[Antes de subir para o GitHub](#antes-de-subir-para-o-github) ·
-[O que tem no site](#o-que-tem-no-site) ·
-[Estrutura](#estrutura)
+[Antes de subir para o GitHub](#antes-de-subir-para-o-github)
+
+---
+
+## Minimundo
+
+A **OLD CAR** é uma loja de carros antigos e clássicos de Nova Iguaçu (RJ) que vende pela internet.
+A loja precisa de um sistema para mostrar os carros, conversar com quem tem interesse, receber o pagamento e registrar as vendas.
+
+Os carros são organizados em **categorias** (coupés, sedãs, caminhonetes e furgões). Cada categoria tem nome, um apelido
+usado no endereço da página (*slug*), uma descrição curta e a informação se está ativa.
+
+Cada **carro** pertence a uma categoria e tem nome, código interno (SKU, único), marca, modelo, ano, cor, combustível, câmbio,
+quilometragem, motor, potência, número de portas, origem (nacional ou importado), número do chassi (único), preço,
+uma descrição com a história do modelo, se aparece em destaque na página inicial e a data de cadastro.
+Cada carro tem até três **fotos**, cada uma com o endereço da imagem, a ordem em que aparece, o autor (crédito) e o link
+da página de onde a foto veio.
+
+A loja controla o **estoque**: cada carro que entra ganha um registro com a situação (disponível, reservado ou vendido),
+o preço de compra, o preço de venda e as datas de entrada e de saída. Só carros disponíveis recebem interesse e podem ser vendidos.
+
+Quem usa o site é um **usuário**, com nome, e-mail (único), senha (guardada só como *hash*), perfil (administrador ou cliente),
+a informação se a conta está ativa e a data de cadastro. O cliente cria a própria conta, digitando os dados ou com a conta Google.
+O administrador é o vendedor da loja: ele não é criado pelo cadastro do site e entra só com e-mail e senha.
+
+Quando o cliente gosta de um carro, ele registra um **interesse**, que liga o cliente ao carro, com a data e a situação
+(interesse, em negociação, vendido ou cancelado). O cliente tem no máximo um interesse em aberto em cada carro.
+Cada interesse tem uma conversa formada por **mensagens**. Cada mensagem guarda quem mandou (cliente ou vendedor), o autor,
+o texto, a data de envio e se já foi lida. A primeira resposta do vendedor muda o interesse para "em negociação".
+Pelo chat, o vendedor pode mandar uma **proposta de compra** com o carro e o valor combinado, que o cliente paga pelo Asaas.
+
+Quem registra interesse também entra no cadastro de **clientes** da loja, que é a ficha comercial usada pelo vendedor:
+nome, CPF (único), endereço, celular, e-mail, o carro de interesse e a situação (novo, em negociação, comprou ou perdido).
+
+Uma **venda** liga o vendedor que vendeu, o cliente e o carro, com o valor, a data e a situação (concluída ou cancelada).
+O vendedor registra a venda no painel, ou ela é registrada sozinha quando o Asaas confirma o pagamento de uma proposta.
+Na venda, o carro passa a "vendido" no estoque, o interesse muda para "vendido" e o cliente para "comprou".
+Um carro que já tem venda não pode ser excluído.
+
+Quem procura um modelo que ainda não está à venda pode pedir um **alerta de chegada**, com o e-mail, a categoria desejada
+(ou qualquer categoria) e a data do pedido.
+
+Duas coisas ficam fora do banco do site: os **pagamentos** ficam guardados no Asaas, ligados à proposta pela referência
+`oc-msg-NÚMERO_DA_MENSAGEM`, e as conversas com o **bot da Central de Atendimento** ficam só na sessão do visitante.
+
+### Resumo das entidades
+
+| Entidade (tabela) | Principais dados | Relacionamentos |
+|---|---|---|
+| Categoria (`categoria`) | nome, slug, descrição, ativo | 1 categoria tem N carros |
+| Carro (`carros`) | nome, SKU, marca, modelo, ano, ficha técnica, preço, descrição | N carros para 1 categoria · 1 carro tem até 3 fotos |
+| Foto (`carro_fotos`) | endereço, ordem, crédito, link da fonte | N fotos para 1 carro |
+| Estoque (`estoque`) | situação, preço de compra e de venda, entrada e saída | cada registro é de 1 carro |
+| Usuário (`usuario`) | nome, e-mail, senha (hash), perfil, ativo | 1 usuário tem N interesses · 1 vendedor faz N vendas |
+| Interesse (`interesses`) | data, situação | liga 1 usuário a 1 carro · 1 interesse tem N mensagens |
+| Mensagem (`mensagens`) | remetente, autor, texto, data, lida | N mensagens para 1 interesse |
+| Cliente (`clientes`) | nome, CPF, endereço, celular, e-mail, situação | N clientes podem ter interesse no mesmo carro · 1 cliente tem N vendas |
+| Venda (`vendas`) | valor, data, situação | liga 1 vendedor, 1 cliente e 1 carro |
+| Alerta (`alertas`) | e-mail, data | N alertas para 1 categoria (ou nenhuma, para "qualquer categoria") |
+
+O MER e o DER desenhados estão em [`docs/diagramas/05_mer.png`](docs/diagramas/05_mer.png) e
+[`docs/diagramas/06_der.png`](docs/diagramas/06_der.png).
 
 ---
 
@@ -60,7 +123,24 @@ Feito em **PHP 8 + MySQL/MariaDB + HTML, CSS e JavaScript puros** (sem framework
   Antes de publicar o site, apague esse usuário pelo phpMyAdmin (tabela `usuario`) ou troque a senha dele.
 - Novos clientes criam conta em **Criar conta**. O cadastro público nunca cria administrador.
 
-## Como usar o site (passo a passo)
+## Manual do usuário
+
+Este manual explica, passo a passo, como usar o OLD CAR, primeiro para quem quer comprar (cliente) e depois para o vendedor (administrador).
+O site funciona no computador e no celular. No celular, os links do topo ficam dentro do menu ☰.
+
+### Mapa do site
+
+| Página | Onde fica | Para que serve | Quem usa |
+|---|---|---|---|
+| Página inicial | logo **OLD CAR**, no topo | Abertura, busca rápida, vitrine por categoria, "Como funciona" e alerta de chegada | Todos |
+| Catálogo (busca) | **Todos**, uma categoria ou **Ver catálogo** | Procurar, filtrar, ordenar e favoritar carros | Todos |
+| Página do carro | clique em um carro | Fotos, ficha técnica, história, simulador de parcelas e **Tenho interesse** | Todos (o interesse pede conta) |
+| Central de Atendimento | **Atendimento**, no topo e no rodapé | Tirar dúvidas na hora com o bot | Todos |
+| Entrar / Criar conta | **Entrar** e **Criar conta**, no topo | Acessar a conta com e-mail e senha ou com o Google | Todos |
+| Meus interesses | **Meus interesses**, no topo (depois de entrar) | Ver as conversas com o vendedor e o andamento de cada carro | Cliente |
+| Compra | botão **Ir para a compra**, na proposta do chat | Conferir a proposta e pagar pelo Asaas | Cliente |
+| Política de Privacidade | link no rodapé | Explica quais dados o site guarda e por quê | Todos |
+| Painel do vendedor | **Painel do vendedor**, no topo (depois de entrar como administrador) | Conversas, negociações, veículos, estoque, relatórios, clientes e categorias | Vendedor |
 
 ### Para quem quer comprar (cliente)
 
@@ -113,11 +193,28 @@ O contato com a loja é feito pelo chat de cada carro.
 3. Para ver todas as suas conversas, clique em **Meus interesses**, no alto da página.
    Um número ao lado do menu mostra quantas mensagens novas chegaram.
 4. Em **Meus interesses**, o botão **Ver conversa** abre o chat em tela cheia.
+5. Desistiu do carro? Em **Meus interesses**, clique em **Cancelar interesse** e confirme.
+   A conversa fica guardada, mas não dá mais para mandar mensagens nela.
 
 #### 6. Pedir aviso quando chegar um carro
 1. Na página inicial, desça até **Procurando um modelo que ainda não está aqui?**
 2. Digite seu e-mail, escolha a categoria (ou **Qualquer categoria**) e clique em **Criar alerta**.
 3. O pedido aparece para o vendedor em **Painel → Clientes e alertas**, e ele avisa você quando chegar um carro.
+
+#### 7. Tirar dúvidas na Central de Atendimento (bot)
+A Central de Atendimento responde na hora, sem precisar de conta. Ela sabe dos carros à venda (preço e ficha),
+de como comprar, do simulador de parcelas, da conta, dos favoritos, dos avisos de chegada e de onde fica a loja.
+1. Clique em **Atendimento**, no topo (ou em **Central de Atendimento**, no rodapé e no menu ☰ do celular).
+2. Clique em uma das perguntas prontas (por exemplo, **Quais carros estão à venda?**) ou escreva a sua no campo
+   **Pergunte qualquer coisa** e aperte **Enter** (ou a seta). Para pular uma linha sem enviar, use **Shift + Enter**.
+3. O bot mostra primeiro as **fontes** que leu (páginas e anúncios do site) e depois escreve a resposta.
+   Cada frase tem um número que indica de qual fonte veio. Passe o mouse no número para destacar a fonte e clique para abrir a página dela.
+4. O botão quadrado (**Parar**) interrompe a resposta. **Nova conversa** apaga a conversa e começa do zero.
+5. Exemplos de pergunta: *Qual é o carro mais barato?*, *Tem carro até 80 mil?*, *Tem algum Mustang?*,
+   *Como funciona o financiamento?*, *Onde fica a loja?*
+6. Para negociar um carro, o bot não substitui o vendedor: use **Tenho interesse** na página do carro (passo 4).
+
+> Cada visitante pode fazer até 30 perguntas por hora, com até 500 caracteres cada.
 
 ### Para o vendedor (administrador)
 1. Entre com o e-mail e a senha do administrador (tabela [Acessos](#acessos)).
@@ -160,6 +257,16 @@ O contato com a loja é feito pelo chat de cada carro.
 - O vendedor responde em **Painel → Conversas** (caixa de entrada, respostas rápidas, andamento do interesse)
   e é avisado pelo sino de notificações. A primeira resposta coloca o interesse “em negociação”.
 
+**Central de Atendimento (bot)**
+- Assistente que responde na hora as dúvidas sobre os carros, a compra, o financiamento, a conta e a loja.
+- Toda resposta mostra as fontes do site que o bot usou, com um número em cada frase. Passar o mouse no número destaca a fonte.
+- Funciona sem nenhuma chave, buscando nas páginas do site. Com a chave da Anthropic no `.env`, quem responde é a IA do Claude.
+  Veja [Bot de atendimento (como foi feito)](#bot-de-atendimento-como-foi-feito).
+
+**Compra com pagamento on-line**
+- O vendedor manda uma proposta (carro e valor) no chat, e o cliente paga pelo Asaas com Pix ou cartão em até 12x.
+- Com o pagamento confirmado, a venda é registrada sozinha. Veja [Pagamento com Asaas](#pagamento-com-asaas-passo-a-passo).
+
 **Painel do vendedor (só administrador)**
 - Visão geral (números, faturamento por mês, conversas e interesses recentes), Conversas, Negociações
   (interesses e vendas), Veículos (cadastro com até 3 fotos por link ou envio de arquivo), Clientes e alertas,
@@ -197,6 +304,122 @@ onde faz sentido (excluir um carro apaga fotos, interesses e conversas dele; car
 - Consultas com PDO e parâmetros (sem SQL montado com texto do usuário); saída com `htmlspecialchars`.
 - Upload de fotos: só JPG/PNG/WEBP até 4 MB, tipo real conferido, nome aleatório e PHP desligado em `uploads/`.
 - `.htaccess` bloqueia `.env`, `.sql`, `.md` e o acesso direto às pastas `config/`, `controllers/`, `models/` e `views/`.
+
+## Bot de atendimento (como foi feito)
+
+A Central de Atendimento (`index.php?controller=atendimento`) é um assistente que responde dúvidas e mostra de onde tirou
+cada informação. Foi feito em PHP e JavaScript puros, sem biblioteca, e funciona de dois jeitos:
+
+| Modo | Quando | Quem responde |
+|---|---|---|
+| **Local** (padrão) | Sem `ANTHROPIC_API_KEY` no `.env`, ou quando a IA falha | O próprio PHP, buscando palavras nas fontes do site |
+| **IA** | Com `ANTHROPIC_API_KEY` no `.env` | A IA do Claude (API da Anthropic), usando as fontes do site |
+
+> O bot é diferente do **chat com o vendedor**. No chat de cada carro quem responde é uma pessoa (o administrador, pelo painel),
+> e as mensagens ficam no banco (tabela `mensagens`). O bot responde sozinho e não grava nada no banco.
+
+### Do clique à resposta
+1. A pessoa escreve a pergunta. O `atendimento.js` manda a pergunta para o servidor com `fetch` (POST, com o token CSRF),
+   sem recarregar a página.
+2. `AtendimentoController::perguntar()` confere a pergunta: não pode estar vazia, tem no máximo 500 caracteres, e cada visitante
+   faz no máximo 30 perguntas por hora (contadas na sessão), para o gasto com a IA não disparar.
+3. O model `Assistente` (`models/assistente.php`) monta as **fontes**, que são tudo o que o bot pode citar:
+   - 8 textos fixos sobre o site: como comprar, simulador de parcelas, conta, meus interesses, avisos de chegada, favoritos,
+     o que cada anúncio mostra e onde fica a loja;
+   - 1 resumo do catálogo, feito na hora com os dados do banco (quantos carros, categorias, marcas, anos e faixa de preço);
+   - 1 fonte para cada carro à venda (disponível ou reservado), com nome, ano, preço, ficha técnica e o começo da descrição.
+
+   Cada fonte tem um id (por exemplo `financiamento` ou `carro-12`), título, tipo, endereço da página, texto e palavras-chave.
+   Como o catálogo vem do banco, um carro cadastrado no painel já entra no bot, e um carro vendido sai.
+4. O bot responde (no modo local ou com a IA, veja abaixo) com uma lista de **frases**, cada uma com os ids das fontes que ela usa.
+5. O controller devolve um JSON assim para a página:
+   ```json
+   {
+     "ok": true,
+     "modo": "local",
+     "aviso": null,
+     "frases": [
+       {"texto": "Encontrei este carro no catálogo:", "fontes": []},
+       {"texto": "Ford Mustang GT Fastback 1967, disponível, por R$ 520.000.", "fontes": ["carro-1"]}
+     ],
+     "fontes": [
+       {"id": "carro-1", "titulo": "Ford Mustang GT Fastback 1967", "tipo": "Anúncio",
+        "url": "index.php?controller=catalogo&action=detalhe&id=1"}
+     ]
+   }
+   ```
+6. O `atendimento.js` anima a resposta: aparece "Procurando nas fontes do site", as fontes entram uma a uma com uma barra
+   de leitura, a lista recolhe e a resposta aparece frase a frase, com o número da fonte no fim de cada frase.
+   Quem ligou **reduzir movimento** no sistema vê tudo de uma vez, e leitores de tela recebem a resposta por uma área `aria-live`.
+7. A conversa fica guardada na sessão (as últimas 12 perguntas) e continua na tela se a página for recarregada.
+   **Nova conversa** apaga tudo.
+
+### Modo local: busca por palavras
+Sem a IA, o método `responderLocal()` faz assim:
+1. **Normaliza** a pergunta: tudo em minúsculas e sem acentos (`Financiamento` vira `financiamento`).
+2. Tira as palavras que não ajudam a achar o assunto (`que`, `como`, `para`, `voce`, `quero`...) e as que têm menos de 3 letras.
+3. Trata alguns casos antes: cumprimento (`oi`, `bom dia`), agradecimento (`obrigado`) e perguntas de preço
+   (`mais barato`, `mais caro`, `até 80 mil`), que ordenam os carros pelo preço.
+4. Dá **pontos** a cada carro pelas palavras iguais às do nome, marca, modelo, ano, categoria, cor, câmbio e combustível
+   (2 pontos por palavra e 1 por número). Os carros com mais pontos (até 4) entram na resposta.
+5. Se não achou carro, dá pontos a cada assunto do site. Palavras longas com o mesmo começo também contam
+   (`financiar` acha `financiamento`, `cadastrar` acha `cadastro`). A resposta são as primeiras frases da fonte com mais pontos.
+6. Se nada combinar, o bot diz que não encontrou e sugere falar com o vendedor pelo chat do anúncio.
+
+### Modo IA: a API da Anthropic (Claude)
+Com a chave no `.env`, o método `responderComIa()` chama a API da Anthropic direto por HTTP, com cURL (sem SDK):
+- **Endereço:** `POST https://api.anthropic.com/v1/messages`, com os cabeçalhos `x-api-key` (a chave do `.env`) e `anthropic-version`.
+- **Instruções (*system prompt*):** o papel do bot (assistente da OLD CAR, em português, com frases curtas) e todas as fontes,
+  cada uma dentro de `<fonte id="...">`. A regra principal: sobre a loja, usar **só** o que está nas fontes, citar os ids e nunca
+  inventar carro, preço ou regra. Sobre outros assuntos (história de um modelo, mecânica, documentação), responder com
+  conhecimento geral, sem citar fonte.
+- **Formato da resposta:** o pedido leva um *JSON Schema* (`output_config.format`) que obriga a IA a devolver
+  `{"frases": [{"texto": ..., "fontes": [...]}]}`, o mesmo formato do modo local. Por isso a página mostra os dois do mesmo jeito.
+- **Memória da conversa:** as perguntas e respostas anteriores vão junto em `messages` (até 12 perguntas), para a IA entender
+  perguntas como "e esse tem câmbio automático?".
+- **Cache:** as instruções levam `cache_control`, e as fontes são copiadas no começo da conversa e não mudam até ela acabar.
+  Assim a API reaproveita o começo do pedido, e as perguntas seguintes ficam mais rápidas e mais baratas.
+- **Proteções:** o site confere cada id citado pela IA e descarta os que não existem. Se a IA recusar o pedido, o bot responde que
+  só ajuda com os assuntos da loja. Se a API der erro, passar de 45 segundos ou responder fora do formato, o bot responde no modo
+  local, com o aviso *"A IA não respondeu agora, então busquei a resposta nas páginas do site."*
+
+### Como ligar a IA no site
+1. Crie uma conta em <https://console.anthropic.com> e coloque créditos. A API é paga por uso, e o limite de 30 perguntas
+   por hora ajuda a controlar o gasto.
+2. Em **API Keys**, crie uma chave e copie (ela começa com `sk-ant-`).
+3. No `.env` (o mesmo arquivo do Google e do Asaas), preencha:
+   ```
+   ANTHROPIC_API_KEY=cole-aqui-a-chave
+   ANTHROPIC_MODEL=
+   ```
+   `ANTHROPIC_MODEL` é opcional: vazio usa `claude-opus-5-5`. Para gastar menos, use `claude-haiku-5-5`.
+4. Salve e faça uma pergunta na Central de Atendimento. A chave fica só no `.env` e nunca vai para o GitHub.
+5. Se o bot continuar no modo local, confira se a extensão `curl` está ligada no `php.ini` e veja o log de erros do PHP,
+   onde o site anota o motivo (linhas que começam com `OLD CAR atendimento`).
+
+### Como ensinar um assunto novo ao bot
+Acrescente uma fonte no método `fontes()`, em `models/assistente.php`. Por exemplo:
+```php
+$f['entrega'] = [
+    'titulo'   => 'Entrega do carro',
+    'tipo'     => 'Como funciona',
+    'url'      => 'index.php#como-funciona',
+    'texto'    => 'Escreva aqui a informação, em frases completas e verdadeiras.',
+    'palavras' => 'entrega entregar frete transporte levar',
+];
+```
+O modo local usa as `palavras` para achar a fonte, e a IA lê o `texto`. Os carros não precisam disso: eles entram sozinhos pelo banco.
+
+### Onde fica no código
+| Arquivo | O que faz |
+|---|---|
+| `controllers/AtendimentoController.php` | `index` (abre a página), `perguntar` (confere a pergunta, aplica o limite e devolve o JSON) e `nova` (apaga a conversa). |
+| `models/assistente.php` | Monta as fontes, responde no modo local ou com a IA e guarda a conversa na sessão. |
+| `views/atendimento.php` | A página: conversa, perguntas prontas, campo da pergunta e o quadro "O que o assistente sabe". |
+| `public/assets/js/atendimento.js` | Envia a pergunta, anima as fontes e as frases, liga cada número à sua fonte e cuida dos botões **Parar** e **Nova conversa**. |
+| `public/assets/css/atendimento.css` | O visual da Central de Atendimento. |
+| `index.php` | A rota `atendimento` e a exigência de POST com token CSRF em `perguntar` e `nova`. |
+| `.env.example` | Os campos `ANTHROPIC_API_KEY` e `ANTHROPIC_MODEL`, vazios. |
 
 ## Login com Google (passo a passo)
 
@@ -326,6 +549,97 @@ O Google só devolve a pessoa para um endereço cadastrado, e ele precisa ser **
 | `views/partials/google_btn.php` | O botão do Google, usado em `views/login.php` e `views/cadastro.php`. |
 | `views/cadastro.php` e `controllers/UsuarioController.php` | O cadastro com o botão do Google e o formulário com nome, e-mail, senha e confirmação. |
 
+### Como foi feito: as 3 chamadas à API do Google
+O login usa o **OAuth 2.0 com OpenID Connect** do Google, chamado direto por HTTP com cURL, sem biblioteca.
+
+**1. Mandar a pessoa para o Google** (`AuthController::google()`)
+O site sorteia um código de segurança (`state`, 32 caracteres), guarda na sessão e redireciona para:
+```
+https://accounts.google.com/o/oauth2/v2/auth
+  ?client_id=GOOGLE_CLIENT_ID
+  &redirect_uri=ENDEREÇO_DE_RETORNO
+  &response_type=code
+  &scope=openid email profile
+  &state=CÓDIGO_SORTEADO
+  &prompt=select_account
+```
+`scope` pede só o básico (nome e e-mail), e `prompt=select_account` deixa a pessoa escolher a conta.
+
+**2. Trocar o código pelo token** (`AuthController::google_callback()`)
+O Google volta para o `google_callback` com `code` e `state`. O site confere se o `state` é igual ao da sessão
+(com `hash_equals`), o que impede que alguém monte um link falso de login. Depois, o servidor faz um POST para
+`https://oauth2.googleapis.com/token` com `code`, `client_id`, `client_secret`, `redirect_uri` e
+`grant_type=authorization_code`, e recebe o `access_token`. A chave secreta só aparece nessa chamada, entre o servidor e o Google.
+
+**3. Ler o nome e o e-mail**
+Com o token, o servidor faz um GET em `https://openidconnect.googleapis.com/v1/userinfo` com o cabeçalho
+`Authorization: Bearer TOKEN` e recebe `name`, `email` e `email_verified`. Então o site aplica as regras:
+- o e-mail precisa estar **verificado** pelo Google;
+- conta **inativa** não entra, e conta de **administrador** não entra pelo Google (só com e-mail e senha);
+- e-mail que já tem conta entra nela; e-mail novo ganha uma conta de cliente na hora, com uma senha aleatória (guardada como *hash*),
+  que a pessoa não precisa saber porque entra sempre pelo Google;
+- a sessão é renovada (`session_regenerate_id`), e a pessoa volta para onde estava (por exemplo, o carro em que clicou em **Tenho interesse**).
+
+### Para usar o login com Google em outro site PHP
+1. Faça os passos 1 a 3 deste guia para criar o projeto, a tela de permissão e o ID do cliente, com o endereço de retorno do outro site.
+2. Guarde `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET` fora do código que vai para o GitHub (no OLD CAR, no `.env`).
+3. Crie uma página que manda para o Google e outra que recebe a volta. O mínimo é isto:
+
+```php
+<?php // google_login.php: manda a pessoa para o Google
+session_start();
+require __DIR__ . '/segredos.php'; // define GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET e GOOGLE_REDIRECT_URI (fora do GitHub)
+$_SESSION['google_state'] = bin2hex(random_bytes(16));
+header('Location: https://accounts.google.com/o/oauth2/v2/auth?' . http_build_query([
+    'client_id'     => GOOGLE_CLIENT_ID,
+    'redirect_uri'  => GOOGLE_REDIRECT_URI,
+    'response_type' => 'code',
+    'scope'         => 'openid email profile',
+    'state'         => $_SESSION['google_state'],
+]));
+exit;
+```
+
+```php
+<?php // google_callback.php: o Google devolve a pessoa aqui (é o GOOGLE_REDIRECT_URI)
+session_start();
+require __DIR__ . '/segredos.php';
+if (!hash_equals($_SESSION['google_state'] ?? '', (string)($_GET['state'] ?? ''))) {
+    exit('Acesso inválido.');
+}
+unset($_SESSION['google_state']);
+
+// 1) troca o código pelo token (conversa entre o servidor e o Google)
+$ch = curl_init('https://oauth2.googleapis.com/token');
+curl_setopt_array($ch, [
+    CURLOPT_POST => true,
+    CURLOPT_RETURNTRANSFER => true,
+    CURLOPT_POSTFIELDS => http_build_query([
+        'code'          => (string)($_GET['code'] ?? ''),
+        'client_id'     => GOOGLE_CLIENT_ID,
+        'client_secret' => GOOGLE_CLIENT_SECRET,
+        'redirect_uri'  => GOOGLE_REDIRECT_URI,
+        'grant_type'    => 'authorization_code',
+    ]),
+]);
+$token = json_decode((string)curl_exec($ch), true)['access_token'] ?? '';
+
+// 2) lê o nome e o e-mail da pessoa
+$ch = curl_init('https://openidconnect.googleapis.com/v1/userinfo');
+curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_HTTPHEADER => ['Authorization: Bearer ' . $token]]);
+$pessoa = json_decode((string)curl_exec($ch), true) ?? [];
+if (empty($pessoa['email']) || empty($pessoa['email_verified'])) {
+    exit('O Google não confirmou o e-mail.');
+}
+
+// 3) procure o e-mail no seu banco: se existir, entra; se não, crie a conta. Depois:
+session_regenerate_id(true);
+$_SESSION['nome']  = $pessoa['name'] ?? $pessoa['email'];
+$_SESSION['email'] = strtolower($pessoa['email']);
+header('Location: index.php');
+```
+4. Coloque um link ou botão para `google_login.php` na tela de login e teste com um e-mail da lista de usuários de teste.
+
 ## Pagamento com Asaas (passo a passo)
 
 ### Como funciona
@@ -381,6 +695,115 @@ Com a chave de teste, o site usa o endereço de teste do Asaas e a página da co
 | `views/compra_escolher.php` e `views/compra.php` | A lista de carros do vendedor e a página da compra do cliente. |
 | `public/assets/js/conversa.js` e `public/assets/css/conversa.css` | O cartão da proposta no chat. |
 | `config/helpers.php` | `compra_marcador()` e `compra_ler()`, que gravam e leem o código da proposta. |
+
+### Como foi feito: as chamadas à API do Asaas
+O site fala com a **API v3 do Asaas** direto por HTTP, com cURL, sem biblioteca. Tudo passa pelo método `api()` de `models/compra.php`.
+
+**Endereço e chave**
+- Chave de teste (`$aact_hmlg_`): `https://api-sandbox.asaas.com/v3`. Chave de produção (`$aact_prod_`): `https://api.asaas.com/v3`.
+  O site escolhe sozinho pelo começo da chave.
+- A chave vai no cabeçalho `access_token`, junto com `Accept: application/json` e um `User-Agent` (`OLDCAR/1.0`).
+  Os pedidos com corpo levam também `Content-Type: application/json`.
+- Resposta fora da faixa 200 vira erro com a mensagem do Asaas, que vai para o log do PHP. O cliente vê só um aviso simples.
+
+**1. Criar o link de pagamento** (`Compra::criarLink()`, chamado em **Ir para o pagamento**)
+`POST /paymentLinks` com um corpo assim (exemplo de uma proposta do Mustang, mensagem nº 57):
+```json
+{
+  "name": "OLD CAR · Ford Mustang GT Fastback 1967",
+  "description": "Compra do veículo Ford Mustang GT Fastback 1967 na OLD CAR (proposta oc-msg-57).",
+  "value": 520000,
+  "billingType": "UNDEFINED",
+  "chargeType": "INSTALLMENT",
+  "maxInstallmentCount": 12,
+  "dueDateLimitDays": 3,
+  "endDate": "2026-12-08",
+  "externalReference": "oc-msg-57",
+  "limit": 1,
+  "notificationEnabled": false,
+  "callback": {
+    "successUrl": "https://old-car.free.nf/index.php?controller=compra&action=retorno&ref=oc-msg-57",
+    "autoRedirect": true
+  }
+}
+```
+
+| Campo | Para que serve |
+|---|---|
+| `value` | O valor da proposta, que o vendedor combinou no chat. |
+| `billingType: UNDEFINED` | O cliente escolhe a forma na página do Asaas (Pix ou cartão). |
+| `chargeType: INSTALLMENT` e `maxInstallmentCount: 12` | Permite parcelar no cartão em até 12x. |
+| `externalReference` | A referência `oc-msg-N`, que liga o pagamento à mensagem da proposta. |
+| `limit: 1` | O link aceita uma venda só. |
+| `endDate` | O link vence em 7 dias. |
+| `callback.successUrl` | Para onde o Asaas manda o cliente depois de pagar. Não é enviado no XAMPP (`localhost`). |
+
+O Asaas devolve o `url` da página de pagamento, e o site manda o cliente para lá.
+Se o Asaas recusar o pedido (erro 400), o site tenta de novo, mais simples: primeiro sem a volta automática
+(contas sem site cadastrado em **Minha Conta**), depois à vista (`chargeType: DETACHED`, para contas que não aceitam link parcelado).
+
+**2. Conferir o pagamento** (`Compra::pagamentos()` e `Compra::conferir()`, na volta do cliente e sempre que a página da compra abre)
+- `GET /payments?externalReference=oc-msg-57` lista as cobranças da proposta. Se nenhuma vier com a referência, o site procura o link
+  da proposta em `GET /paymentLinks` e as cobranças dele em `GET /payments`.
+- No cartão parcelado, o Asaas cria **uma cobrança por parcela**. O site junta as parcelas do mesmo parcelamento (campo `installment`)
+  e soma os valores.
+- A situação vem do campo `status`: `CONFIRMED`, `RECEIVED` ou `RECEIVED_IN_CASH` = pago; `PENDING` ou `AWAITING_RISK_ANALYSIS` =
+  em andamento (por exemplo, Pix aguardando); qualquer outro = recusado.
+- Só conta o pagamento com a **referência certa** e o **valor da proposta** (diferença de até R$ 0,05).
+
+**3. Registrar a venda** (`Compra::registrarVenda()`)
+Tudo dentro de uma **transação** no banco: o carro passa a "vendido" no estoque (só se ainda estiver disponível, o que impede vender
+o mesmo carro duas vezes), a venda é gravada em `vendas`, o cliente fica "comprou" e o interesse fica "vendido".
+Depois, o chat recebe o aviso *"Pagamento aprovado (nº ..., Pix)..."* uma vez só. Se o carro já tinha sido vendido para outra pessoa,
+nada é gravado e o chat avisa que o vendedor vai combinar a devolução do valor.
+
+### Para usar o Asaas em outro site PHP
+1. Crie a conta de teste e a chave (Passo 1 deste guia) e guarde a chave fora do código que vai para o GitHub.
+2. Faça uma função que chama a API:
+   ```php
+   <?php
+   function asaas(string $metodo, string $caminho, ?array $corpo = null): array
+   {
+       $ch = curl_init('https://api-sandbox.asaas.com/v3' . $caminho); // produção: https://api.asaas.com/v3
+       $cabecalhos = ['access_token: ' . ASAAS_API_KEY, 'Accept: application/json'];
+       if ($corpo !== null) {
+           $cabecalhos[] = 'Content-Type: application/json';
+           curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($corpo));
+       }
+       curl_setopt_array($ch, [
+           CURLOPT_CUSTOMREQUEST  => $metodo,
+           CURLOPT_RETURNTRANSFER => true,
+           CURLOPT_HTTPHEADER     => $cabecalhos,
+           CURLOPT_USERAGENT      => 'MeuSite/1.0',
+       ]);
+       return json_decode((string)curl_exec($ch), true) ?? [];
+   }
+   ```
+3. Crie o link (ou uma cobrança) com uma referência sua e mande o cliente para a página de pagamento:
+   ```php
+   $link = asaas('POST', '/paymentLinks', [
+       'name'              => 'Pedido 123',
+       'value'             => 150.00,
+       'billingType'       => 'UNDEFINED',  // o cliente escolhe Pix ou cartão
+       'chargeType'        => 'DETACHED',   // à vista
+       'dueDateLimitDays'  => 3,
+       'externalReference' => 'pedido-123',
+   ]);
+   header('Location: ' . $link['url']);
+   exit;
+   ```
+4. Confira se foi pago antes de liberar o pedido:
+   ```php
+   $cobrancas = asaas('GET', '/payments?externalReference=pedido-123')['data'] ?? [];
+   foreach ($cobrancas as $c) {
+       if (in_array($c['status'], ['CONFIRMED', 'RECEIVED'], true)) {
+           // pago: libere o pedido (uma vez só)
+       }
+   }
+   ```
+5. Se a hospedagem aceitar, use também os **webhooks** do Asaas (**Integrações** > **Webhooks**): o Asaas chama uma página do seu site
+   quando o pagamento é confirmado (`PAYMENT_CONFIRMED` ou `PAYMENT_RECEIVED`). Mesmo assim, confira o pagamento na API antes de liberar.
+6. Teste tudo no sandbox. Só troque para a chave e o endereço de produção quando for cobrar de verdade.
 
 ## Antes de subir para o GitHub
 - **O código não tem nenhuma chave do Google.** `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET` só existem no `.env`,
