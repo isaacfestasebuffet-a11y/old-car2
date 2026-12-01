@@ -81,7 +81,7 @@
     topo.appendChild(txt);
     card.appendChild(topo);
 
-    var aviso = { concluida: 'Compra concluída', indisponivel: 'Carro indisponível' }[c.situacao];
+    var aviso = { concluida: 'Compra concluída', encerrada: 'Proposta encerrada', indisponivel: 'Carro indisponível' }[c.situacao];
     if (aviso) card.appendChild(el('p', 'chat-compra-sit chat-compra-sit--' + c.situacao, aviso));
 
     var acoes = el('div', 'chat-compra-acoes');

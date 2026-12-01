@@ -1,6 +1,6 @@
 <?php
 /* Página da compra: resumo da proposta do vendedor, botão para pagar pelo Asaas e situação do pagamento.
-   Variáveis do controller: $p (proposta + carro + comprador), $situacao (aberta/concluida/indisponivel),
+   Variáveis do controller: $p (proposta + carro + comprador), $situacao (aberta/concluida/encerrada/indisponivel),
    $estado (resultado da conferência no Asaas), $pagamento, $erroMp, $ehAdmin, $ok, $erro */
 $carro = $p['carro'];
 $nomeCarro = $carro['nome'] . ' ' . (int)$carro['ano'];
@@ -41,10 +41,12 @@ require __DIR__ . '/partials/site_header.php';
       </article>
 
       <section class="compra-pagar" aria-labelledby="pagar-titulo">
-        <h2 id="pagar-titulo"><?= $situacao === 'concluida' ? 'Compra concluída' : 'Pagamento' ?></h2>
+        <h2 id="pagar-titulo"><?= ['concluida' => 'Compra concluída', 'encerrada' => 'Proposta encerrada'][$situacao] ?? 'Pagamento' ?></h2>
 
         <?php if ($situacao === 'concluida'): ?>
           <div class="aviso ok"><?= icone('check') ?><span>O pagamento foi aprovado e a compra está concluída. O vendedor vai combinar a entrega pelo chat.</span></div>
+        <?php elseif ($situacao === 'encerrada'): ?>
+          <div class="aviso info"><?= icone('check') ?><span>A compra deste carro foi concluída por outra proposta do vendedor, que está na conversa. Esta proposta não precisa mais ser paga.</span></div>
         <?php elseif ($estado === 'sem_carro'): ?>
           <div class="aviso erro"><?= icone('fechar') ?><span>O pagamento foi aprovado, mas o carro já tinha sido vendido. O vendedor vai falar com você no chat para devolver o valor.</span></div>
         <?php elseif ($situacao === 'indisponivel'): ?>
@@ -82,7 +84,7 @@ require __DIR__ . '/partials/site_header.php';
           <p class="compra-nota">Você vai para a página de pagamento do Asaas, escolhe Pix ou cartão e volta para cá no fim.</p>
         <?php endif; ?>
 
-        <?php if ($configurada && $modoTeste && $situacao !== 'concluida'): ?>
+        <?php if ($configurada && $modoTeste && $situacao === 'aberta'): ?>
           <p class="compra-teste"><?= icone('escudo') ?>Ambiente de teste do Asaas: nenhum valor real é cobrado.</p>
         <?php endif; ?>
 

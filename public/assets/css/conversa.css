@@ -68,7 +68,7 @@
 .chat-compra-valor{font-size:1.1rem;font-weight:800}
 .chat-compra-sit{margin-top:.55rem;padding:.35rem .6rem;border-radius:8px;font-size:.8rem;font-weight:700}
 .chat-compra-sit--concluida{background:var(--ok-tinta);color:var(--ok)}
-.chat-compra-sit--indisponivel{background:var(--nevoa-2);color:var(--texto-2)}
+.chat-compra-sit--indisponivel,.chat-compra-sit--encerrada{background:var(--nevoa-2);color:var(--texto-2)}
 .chat-compra-acoes{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.6rem}
 .chat-compra-acoes .btn{flex:1 1 auto}
 .chat-compra-acoes .link{font-size:var(--t-14);font-weight:650}

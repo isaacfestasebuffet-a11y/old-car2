@@ -81,11 +81,15 @@ class Compra
         return $m + ['id_carro' => $dados['id_carro'], 'valor' => $dados['valor'], 'carro' => $carro];
     }
 
-    /** 'concluida' (este cliente já comprou o carro), 'aberta' (dá para pagar) ou 'indisponivel' */
-    public function situacao(int $idCarro, string $emailComprador): string
+    /**
+     * 'concluida' (este cliente comprou o carro por esta proposta), 'encerrada' (comprou por outra proposta,
+     * de outro valor), 'aberta' (dá para pagar) ou 'indisponivel'. Sem $valor, qualquer compra do cliente conta.
+     */
+    public function situacao(int $idCarro, string $emailComprador, ?float $valor = null): string
     {
-        if ($this->vendaDoComprador($idCarro, $emailComprador)) {
-            return 'concluida';
+        $venda = $this->vendaDoComprador($idCarro, $emailComprador);
+        if ($venda) {
+            return ($valor === null || abs((float)$venda['valor'] - $valor) <= 0.05) ? 'concluida' : 'encerrada';
         }
         return (new Estoque())->temDisponivel($idCarro) ? 'aberta' : 'indisponivel';
     }
@@ -120,7 +124,7 @@ class Compra
             'carro'    => $carro['nome'] . ' ' . (int)$carro['ano'],
             'foto'     => imgVeiculo($carro, 330),
             'valor'    => moeda($dados['valor']),
-            'situacao' => $this->situacao($id, $emailComprador),
+            'situacao' => $this->situacao($id, $emailComprador, (float)$dados['valor']),
             'url'      => rota('compra', 'pagar', ['msg' => $idMensagem]),
         ];
     }
@@ -255,14 +259,16 @@ class Compra
     /**
      * Confere no Asaas os pagamentos da proposta e registra a venda se algum foi pago.
      * Devolve ['estado' => ..., 'pagamento' => ?array], com estado:
-     *   'concluida' (a venda já estava registrada), 'aprovado' (registrada agora), 'pendente' (ex.: Pix aguardando),
+     *   'concluida' (a venda já estava registrada), 'encerrada' (o cliente comprou o carro por outra proposta),
+     *   'aprovado' (registrada agora), 'pendente' (ex.: Pix aguardando),
      *   'recusado', 'sem_carro' (pago, mas o carro já tinha sido vendido) ou 'sem_pagamento'.
      * $lista serve para testar sem chamar a API.
      */
     public function conferir(array $p, ?array $lista = null): array
     {
-        if ($this->vendaDoComprador((int)$p['id_carro'], (string)$p['email_comprador'])) {
-            return ['estado' => 'concluida', 'pagamento' => null];
+        $ja = $this->situacao((int)$p['id_carro'], (string)$p['email_comprador'], (float)$p['valor']);
+        if ($ja === 'concluida' || $ja === 'encerrada') {
+            return ['estado' => $ja, 'pagamento' => null];
         }
         $lista = $lista ?? $this->pagamentos((int)$p['id_mensagem']);
         $validos = array_values(array_filter($lista, fn($pg) => is_array($pg) && $this->confere($p, $pg)));
@@ -289,13 +295,13 @@ class Compra
         $parcelas = (int)($pg['parcelas'] ?? 1);
         switch ($pg['tipo'] ?? '') {
             case 'PIX':
-                return 'Pix';
+                return 'Pix' . ($parcelas > 1 ? ' em ' . $parcelas . ' parcelas' : '');
             case 'CREDIT_CARD':
                 return 'cartão de crédito' . ($parcelas > 1 ? ' em ' . $parcelas . 'x' : ' à vista');
             case 'DEBIT_CARD':
                 return 'cartão de débito';
             case 'BOLETO':
-                return 'boleto';
+                return 'boleto' . ($parcelas > 1 ? ' em ' . $parcelas . ' parcelas' : '');
         }
         return 'Asaas';
     }

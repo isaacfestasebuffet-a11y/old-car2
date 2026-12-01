@@ -93,7 +93,7 @@ class CompraController
                 $erroMp = 'Não foi possível consultar o Asaas agora. Atualize a página em instantes.';
             }
         }
-        $situacao = $compra->situacao((int)$p['id_carro'], (string)$p['email_comprador']);
+        $situacao = $compra->situacao((int)$p['id_carro'], (string)$p['email_comprador'], (float)$p['valor']);
         $ok = Auth::flash('flash_ok');
         $erro = Auth::flash('flash_erro');
         require __DIR__ . '/../views/compra.php';
@@ -114,7 +114,7 @@ class CompraController
         if (!Compra::configurada()) {
             $this->voltar($volta, 'O pagamento on-line ainda não foi configurado. Combine o pagamento com o vendedor pelo chat.');
         }
-        if ($compra->situacao((int)$p['id_carro'], (string)$p['email_comprador']) !== 'aberta') {
+        if ($compra->situacao((int)$p['id_carro'], (string)$p['email_comprador'], (float)$p['valor']) !== 'aberta') {
             $this->voltar($volta, 'Este carro não está mais disponível para pagamento.');
         }
         try {
@@ -144,6 +144,7 @@ class CompraController
                 $avisos = [
                     'aprovado'  => ['flash_ok', 'Pagamento aprovado! A compra está concluída.'],
                     'concluida' => ['flash_ok', 'Esta compra já está concluída.'],
+                    'encerrada' => ['flash_ok', 'Esta proposta foi encerrada: a compra do carro foi concluída por outra proposta.'],
                     'pendente'  => ['flash_ok', 'Pagamento em análise. Assim que o Asaas confirmar, a compra é concluída aqui.'],
                     'recusado'  => ['flash_erro', 'O pagamento não foi aprovado. Você pode tentar de novo.'],
                     'sem_carro' => ['flash_erro', 'O pagamento foi aprovado, mas o carro já tinha sido vendido. O vendedor vai falar com você no chat.'],

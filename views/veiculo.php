@@ -116,7 +116,7 @@ require __DIR__ . '/partials/site_header.php';
             <p class="vei-nota"><?= $logado ? 'O vendedor recebe o aviso na hora e a conversa abre aqui mesmo.' : 'Você entra na sua conta (ou cria uma em um minuto) e a conversa com o vendedor abre aqui mesmo.' ?></p>
           <?php else: ?>
             <button type="button" class="btn btn-contorno btn-lg btn-bloco" disabled><?= $status === 'reservado' ? 'Veículo reservado' : 'Veículo vendido' ?></button>
-            <p class="vei-nota">Este carro está em negociação com outro cliente. Veja opções parecidas abaixo ou <a class="link" href="index.php#alertas">crie um alerta</a>.</p>
+            <p class="vei-nota"><?= $status === 'reservado' ? 'Este carro está em negociação com outro cliente.' : 'Este carro já foi vendido.' ?> Veja opções parecidas abaixo ou <a class="link" href="index.php#alertas">crie um alerta</a>.</p>
           <?php endif; ?>
         </div>
 
