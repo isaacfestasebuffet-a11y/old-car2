@@ -2,8 +2,8 @@
 $adminAtivo = 'chat';
 $adminTitulo = 'Conversas';
 $adminSub = 'Responda os clientes interessados. As mensagens chegam na página do carro, para o cliente.';
-$adminCss = ['chat', 'admin-chat'];
-$adminJs = ['chat', 'admin-chat'];
+$adminCss = ['conversa', 'admin-conversa'];
+$adminJs = ['conversa', 'admin-conversa'];
 require __DIR__ . '/partials/admin_top.php';
 $conversas = $conversas ?? [];
 ?>

@@ -5,8 +5,8 @@ $abertos = array_filter($interesses, fn($i) => in_array($i['status'], ['interess
 
 $titulo = 'Meus interesses — OLD CAR';
 $pagina = 'interesses';
-$css = ['interesses', 'chat'];
-$js = ['chat'];
+$css = ['interesses', 'conversa'];
+$js = ['conversa'];
 require __DIR__ . '/partials/site_header.php';
 ?>
 <main id="conteudo" class="interesses">

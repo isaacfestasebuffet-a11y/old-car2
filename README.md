@@ -179,8 +179,8 @@ old-car2/
 │                         cliente, estoque, venda, usuario, alerta
 ├─ views/                 páginas do site, do painel e partes reutilizadas (views/partials)
 ├─ public/assets/
-│  ├─ css/                oc-core (base), site, home, car-scroll, catalogo, veiculo, chat, compra, atendimento, interesses, login, admin-*
-│  ├─ js/                 oc-ui, home, car-scroll, catalogo, veiculo, chat, atendimento, notificacoes, dashboard, produtos, painel
+│  ├─ css/                oc-core (base), site, home, car-scroll, catalogo, veiculo, conversa (chat), compra, atendimento, interesses, login, admin-*
+│  ├─ js/                 oc-ui, home, car-scroll, catalogo, veiculo, conversa (chat), atendimento, notificacoes, dashboard, produtos, painel
 │  ├─ fonts/              Archivo (licença OFL)
 │  ├─ img/                ícone e imagem padrão
 │  └─ anim/car-scroll/    96 quadros da abertura
@@ -377,7 +377,7 @@ Com a chave de teste, o site usa o endereço de teste do Asaas e a página da co
 | `controllers/CompraController.php` | `escolher` e `enviar` (o vendedor manda a proposta), `pagar` (resumo e situação), `checkout` (cria o link de pagamento e manda para o Asaas) e `retorno` (volta do Asaas). |
 | `models/compra.php` | Lê a proposta, fala com a API do Asaas (`/paymentLinks` e `/payments`) e registra a venda. |
 | `views/compra_escolher.php` e `views/compra.php` | A lista de carros do vendedor e a página da compra do cliente. |
-| `public/assets/js/chat.js` e `public/assets/css/chat.css` | O cartão da proposta no chat. |
+| `public/assets/js/conversa.js` e `public/assets/css/conversa.css` | O cartão da proposta no chat. |
 | `config/helpers.php` | `compra_marcador()` e `compra_ler()`, que gravam e leem o código da proposta. |
 
 ## Antes de subir para o GitHub

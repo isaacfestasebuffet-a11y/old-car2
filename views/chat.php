@@ -1,8 +1,8 @@
 <?php
 $titulo = 'Conversa com o vendedor — OLD CAR';
 $pagina = 'conversa';
-$css = ['interesses', 'chat'];
-$js = ['chat'];
+$css = ['interesses', 'conversa'];
+$js = ['conversa'];
 $nomeCarro = $conversa['nome_carro'] . ' ' . (int)$conversa['ano'];
 require __DIR__ . '/partials/site_header.php';
 ?>
