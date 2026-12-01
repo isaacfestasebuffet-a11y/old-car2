@@ -46,6 +46,9 @@ $conversas = $conversas ?? [];
               <h2 id="chat-titulo" class="chat-titulo"><?= e($conversa['nome_usuario']) ?></h2>
               <p class="chat-sub"><?= e($conversa['email_usuario']) ?></p>
             </div>
+            <?php if ($conversa['status'] !== 'cancelado'): /* só o vendedor vê: manda um carro como proposta de compra */ ?>
+              <a class="btn btn-acao btn-sm chat-enviar-compra" href="<?= rota('compra', 'escolher', ['id' => (int)$conversa['id_interesse']]) ?>"><?= icone('cifrao') ?>Enviar compra</a>
+            <?php endif; ?>
           </header>
           <div class="chat-msgs" role="log" aria-live="polite" aria-label="Mensagens"><p class="chat-carregando">Carregando conversa…</p></div>
           <form class="chat-form" method="post" action="<?= rota('chat', 'enviar') ?>" autocomplete="off">

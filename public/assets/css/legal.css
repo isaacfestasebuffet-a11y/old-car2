@@ -1,0 +1,11 @@
+/* OLD CAR — páginas de texto (Política de Privacidade). */
+.legal-topo{background:var(--nevoa);border-bottom:1px solid var(--linha);padding-bottom:var(--s-6)}
+.legal-topo .pg-titulo{margin:var(--s-2) 0 var(--s-2);font-size:var(--t-64)}
+.legal-data{color:var(--texto-3)}
+.legal-corpo{max-width:calc(72ch + var(--gut) * 2);padding-block:var(--s-7) var(--s-9);display:grid;gap:var(--s-6)}
+.legal-corpo h2{font-size:var(--t-24);margin-bottom:var(--s-3)}
+.legal-corpo p,.legal-corpo li{color:var(--texto-2);line-height:1.7}
+.legal-corpo p+p{margin-top:var(--s-3)}
+.legal-corpo ul{display:grid;gap:var(--s-2);padding-left:1.2rem}
+.legal-corpo ul+p{margin-top:var(--s-3)}
+.legal-corpo b{color:var(--texto)}

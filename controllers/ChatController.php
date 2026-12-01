@@ -111,6 +111,10 @@ class ChatController
             if ($papel === 'usuario' && $conversa['status'] === 'cancelado') {
                 $this->saida($ajax, ['erro' => 'Este interesse foi cancelado e não recebe novas mensagens.'], 409, $volta);
             }
+            // O marcador de proposta só é gravado pelo "Enviar compra" (CompraController); digitado no chat, não vale
+            if (compra_ler((string)($_POST['texto'] ?? ''))) {
+                $this->saida($ajax, ['erro' => 'Use o botão “Enviar compra” para mandar uma proposta.'], 422, $volta);
+            }
             $msg = $model->enviar($id, $papel, (int)$_SESSION['usuario_id'], (string)($_POST['texto'] ?? ''));
             if (!$msg) {
                 $this->saida($ajax, ['erro' => 'Escreva uma mensagem antes de enviar.'], 422, $volta);
@@ -125,7 +129,7 @@ class ChatController
             $this->saida($ajax, ['erro' => 'Não foi possível enviar sua mensagem agora.'], 500, $volta);
         }
 
-        $this->saida($ajax, ['ok' => true, 'mensagem' => $this->formatar($msg)], 200, $volta);
+        $this->saida($ajax, ['ok' => true, 'mensagem' => $this->formatar($msg, $conversa)], 200, $volta);
     }
 
     // Mensagens novas de uma conversa (atualização automática da tela). JSON.
@@ -153,7 +157,7 @@ class ChatController
 
         $lista = [];
         foreach ($novas as $m) {
-            $lista[] = $this->formatar($m);
+            $lista[] = $this->formatar($m, $conversa);
         }
         $this->json(['mensagens' => $lista, 'status' => $conversa['status']]);
     }
@@ -182,16 +186,27 @@ class ChatController
 
     /* ---------------- Auxiliares ---------------- */
 
-    private function formatar(array $m): array
+    private function formatar(array $m, array $conversa): array
     {
         $t = strtotime((string)$m['data_envio']);
-        return [
+        $saida = [
             'id'        => (int)$m['id_mensagem'],
             'remetente' => (string)$m['remetente'],
             'texto'     => (string)$m['texto'],
             'hora'      => $t ? date('H:i', $t) : '',
             'dia'       => $t ? date('d/m/Y', $t) : '',
         ];
+        // Proposta de compra do vendedor: o chat mostra um cartão com o carro e os botões
+        $dados = $m['remetente'] === 'admin' ? compra_ler((string)$m['texto']) : null;
+        if ($dados) {
+            require_once __DIR__ . '/../models/compra.php';
+            $cartao = (new Compra())->cartao((int)$m['id_mensagem'], $dados, (string)$conversa['email_usuario']);
+            $saida['texto'] = 'Proposta de compra';
+            if ($cartao) {
+                $saida['compra'] = $cartao;
+            }
+        }
+        return $saida;
     }
 
     private function token(): string

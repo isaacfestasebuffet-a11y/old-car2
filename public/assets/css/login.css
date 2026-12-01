@@ -15,6 +15,7 @@
 .auth-ou::before,.auth-ou::after{content:"";flex:1;height:1px;background:var(--linha)}
 .btn-google{display:flex;align-items:center;justify-content:center;gap:.7rem;min-height:50px;border:1.5px solid var(--linha-forte);border-radius:var(--r-2);font-weight:700;text-decoration:none;color:var(--asfalto);background:var(--branco)}
 .btn-google:hover{border-color:var(--asfalto)}
+.auth-nota{color:var(--texto-3);font-size:var(--t-14);line-height:1.5}
 .auth-troca{color:var(--texto-2)}
 .auth-voltar{color:var(--texto-2);font-size:var(--t-14);align-self:flex-start;min-height:44px}
 .auth-voltar svg{transition:transform var(--rapido)}

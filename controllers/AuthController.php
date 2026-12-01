@@ -81,7 +81,7 @@ class AuthController
         
         $retorno = $_SESSION['retorno'] ?? null;
         unset($_SESSION['retorno']);
-        if ($user['perfil'] !== 'admin' && $retorno && preg_match('/^index\.php\?controller=catalogo&/', $retorno)) {
+        if ($user['perfil'] !== 'admin' && $retorno && preg_match('/^index\.php\?controller=(catalogo|compra)&/', $retorno)) {
             header("Location: " . $retorno);
             exit;
         }
@@ -151,7 +151,9 @@ class AuthController
         }
 
         if (!googleConfigurado()) {
-            $this->googleVoltar($from, 'O acesso com Google ainda não foi configurado neste site. Use e-mail e senha.');
+            $this->googleVoltar($from, $from === 'cadastro'
+                ? 'O cadastro com Google ainda não foi ativado neste site. Tente de novo mais tarde.'
+                : 'O acesso com Google ainda não foi configurado neste site. Use e-mail e senha.');
         }
 
         
@@ -257,7 +259,7 @@ class AuthController
 
         $retorno = $_SESSION['retorno'] ?? null;
         unset($_SESSION['retorno']);
-        if ($retorno && preg_match('/^index\.php\?controller=catalogo&/', $retorno)) {
+        if ($retorno && preg_match('/^index\.php\?controller=(catalogo|compra)&/', $retorno)) {
             header("Location: " . $retorno);
             exit;
         }

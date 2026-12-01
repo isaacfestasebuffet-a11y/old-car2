@@ -40,6 +40,44 @@ function asset(string $caminho): string
     return 'public/assets/' . $caminho . ($versao ? '?v=' . $versao : '');
 }
 
+// "Enviar compra": a proposta que o vendedor manda no chat fica gravada como uma mensagem com o marcador
+// [[compra:ID_DO_CARRO:VALOR]]. A tela do chat troca o marcador por um cartão com o carro e os botões.
+function compra_marcador(int $idCarro, float $valor): string
+{
+    return '[[compra:' . $idCarro . ':' . number_format($valor, 2, '.', '') . ']]';
+}
+
+// Lê o marcador de uma mensagem: ['id_carro' => 12, 'valor' => 65000.0], ou null se a mensagem é texto comum
+function compra_ler(?string $texto): ?array
+{
+    if (!preg_match('/^\[\[compra:(\d+):(\d+(?:\.\d{1,2})?)\]\]$/', trim((string)$texto), $m)) {
+        return null;
+    }
+    return ['id_carro' => (int)$m[1], 'valor' => (float)$m[2]];
+}
+
+// Texto curto de uma mensagem para listas e notificações (a proposta não mostra o marcador)
+function mensagem_resumo(?string $texto): string
+{
+    return compra_ler($texto) ? 'Proposta de compra enviada' : (string)$texto;
+}
+
+// Endereço público do site, para links de volta de serviços de fora (o pagamento pelo Asaas).
+// Use APP_URL no .env para fixar (ex.: https://old-car.free.nf); sem ela, é montado a partir do pedido.
+function url_base(): string
+{
+    $fixa = rtrim(app_env('APP_URL'), '/');
+    if ($fixa !== '') {
+        return $fixa;
+    }
+    $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+        || strtolower((string)($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https'
+        || (string)($_SERVER['SERVER_PORT'] ?? '') === '443';
+    $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
+    $dir = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '/index.php')), '/');
+    return ($https ? 'https' : 'http') . '://' . $host . $dir;
+}
+
 function moeda($valor, bool $centavos = false): string
 {
     return 'R$ ' . number_format((float)$valor, $centavos ? 2 : 0, ',', '.');

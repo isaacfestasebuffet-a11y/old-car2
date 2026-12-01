@@ -1,0 +1,41 @@
+/* OLD CAR — "Enviar compra": escolha do carro (painel) e página da compra (cliente). */
+
+/* ---------- painel: escolher o carro ---------- */
+.compra-tabela td{vertical-align:middle}
+.compra-linha--conversa{background:var(--laranja-tinta)}
+.compra-linha--conversa .tb-carro small{color:var(--laranja);font-weight:700}
+.compra-form{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-2)}
+.compra-valor{display:inline-flex;align-items:center;gap:.35rem;padding:0 .6rem;border:1px solid var(--linha-forte);border-radius:var(--r-2);background:var(--branco);font-weight:650;color:var(--texto-3)}
+.compra-valor:focus-within{border-color:var(--foco);box-shadow:0 0 0 1px var(--foco)}
+.compra-valor input{width:9.5rem;min-height:40px;border:0;padding:0;background:transparent;font-variant-numeric:tabular-nums;color:var(--texto);outline:none}
+
+/* ---------- página da compra ---------- */
+.compra-in{padding-bottom:var(--s-9)}
+.compra-titulo{margin:var(--s-2) 0 var(--s-6);font-size:var(--t-44)}
+.compra-grade{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:var(--s-6);align-items:start}
+@media (max-width:900px){.compra-grade{grid-template-columns:minmax(0,1fr)}}
+
+.compra-carro{overflow:hidden;border:1px solid var(--linha);border-radius:var(--r-3);background:var(--branco)}
+.compra-carro img{width:100%;aspect-ratio:3/2;object-fit:cover;background:var(--nevoa)}
+.compra-carro-txt{padding:var(--s-5)}
+.compra-rot{font-size:.72rem;font-weight:750;letter-spacing:.16em;text-transform:uppercase;color:var(--laranja)}
+.compra-carro h2{margin-top:var(--s-2);font-size:var(--t-32)}
+.compra-ficha{margin-top:var(--s-2);color:var(--texto-3)}
+.compra-preco{margin:var(--s-4) 0 var(--s-2);font-size:var(--t-44);font-weight:850;font-stretch:115%;letter-spacing:-.01em}
+.compra-anuncio{margin-bottom:var(--s-3);font-size:var(--t-14);color:var(--texto-3)}
+
+.compra-pagar{display:grid;gap:var(--s-4);padding:var(--s-5);border:1px solid var(--linha);border-radius:var(--r-3);background:var(--nevoa)}
+.compra-pagar h2{font-size:var(--t-24)}
+.aviso.alerta{background:var(--alerta-tinta);border-color:#EBCB8F;color:var(--alerta)}
+.compra-formas{display:grid;gap:var(--s-2);list-style:none}
+.compra-formas li{display:flex;justify-content:space-between;gap:var(--s-3);padding:.75rem 1rem;border:1px solid var(--linha);border-radius:var(--r-2);background:var(--branco)}
+.compra-formas span{color:var(--texto-3)}
+.compra-pagamento{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-3);margin:0}
+.compra-pagamento div{padding:.7rem .9rem;border-radius:var(--r-2);background:var(--branco);border:1px solid var(--linha)}
+.compra-pagamento dt{font-size:var(--t-12);color:var(--texto-3)}
+.compra-pagamento dd{margin:0;font-weight:700}
+.compra-nota{font-size:var(--t-14);color:var(--texto-3)}
+.compra-teste{display:flex;align-items:center;gap:.45rem;font-size:var(--t-14);font-weight:650;color:var(--gulf-forte)}
+.compra-teste svg{width:16px;height:16px;flex:none}
+.compra-voltar{justify-self:start}
+.compra-voltar svg{width:18px;height:18px}

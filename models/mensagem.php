@@ -130,7 +130,12 @@ class Mensagem
                                THEN 0 ELSE 1 END) ASC,
                          m.data_envio DESC, m.id_mensagem DESC
                 LIMIT " . $limite;
-        return $this->conn->query($sql)->fetchAll(PDO::FETCH_ASSOC);
+        $linhas = $this->conn->query($sql)->fetchAll(PDO::FETCH_ASSOC);
+        foreach ($linhas as &$l) {
+            $l['ultima_texto'] = mensagem_resumo($l['ultima_texto']);   // proposta de compra não mostra o marcador
+        }
+        unset($l);
+        return $linhas;
     }
 
     // Resumo para o sino de notificações da equipe: total de não lidas + últimas conversas

@@ -35,7 +35,7 @@ $catsRodape = $menuCategorias ?? [];
     </div>
   </div>
   <div class="wrap rodape-base">
-    <p>© <?= date('Y') ?> OLD CAR. Todos os direitos reservados.</p>
+    <p>© <?= date('Y') ?> OLD CAR. Todos os direitos reservados. <a href="<?= rota('site', 'privacidade') ?>">Política de Privacidade</a></p>
     <p>Fotos dos veículos: Wikimedia Commons, com autor e licença em cada anúncio. Vídeos: Pexels.</p>
   </div>
 </footer>

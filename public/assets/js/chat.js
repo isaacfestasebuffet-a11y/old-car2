@@ -56,12 +56,50 @@
       lista.appendChild(el('p', 'chat-dia', m.dia === new Date().toLocaleDateString('pt-BR') ? 'Hoje' : m.dia));
     }
     var minha = m.remetente === papel;
-    var b = el('div', 'chat-bolha ' + (minha ? 'minha' : 'outra'));
+    var b = el('div', 'chat-bolha ' + (minha ? 'minha' : 'outra') + (m.compra ? ' chat-bolha--compra' : ''));
     var quem = el('span', 'sr', minha ? 'Você: ' : (papel === 'admin' ? 'Cliente: ' : 'Vendedor: '));
     b.appendChild(quem);
-    b.appendChild(el('p', null, m.texto));
+    if (m.compra) b.appendChild(cartaoCompra(m.compra));
+    else b.appendChild(el('p', null, m.texto));
     b.appendChild(el('time', null, m.hora));
     lista.appendChild(b);
+  }
+
+  // Proposta de compra enviada pelo vendedor ("Enviar compra"): cartão com o carro, o valor e os botões
+  function cartaoCompra(c) {
+    var card = el('div', 'chat-compra');
+    var topo = el('div', 'chat-compra-topo');
+    if (c.foto) {
+      var img = el('img');
+      img.src = c.foto; img.alt = ''; img.width = 96; img.height = 64; img.loading = 'lazy';
+      topo.appendChild(img);
+    }
+    var txt = el('div', 'chat-compra-txt');
+    txt.appendChild(el('span', 'chat-compra-rot', 'Proposta de compra'));
+    txt.appendChild(el('strong', null, c.carro));
+    txt.appendChild(el('span', 'chat-compra-valor num', c.valor));
+    topo.appendChild(txt);
+    card.appendChild(topo);
+
+    var aviso = { concluida: 'Compra concluída', indisponivel: 'Carro indisponível' }[c.situacao];
+    if (aviso) card.appendChild(el('p', 'chat-compra-sit chat-compra-sit--' + c.situacao, aviso));
+
+    var acoes = el('div', 'chat-compra-acoes');
+    if (papel === 'usuario' && c.situacao === 'aberta') {
+      var seguir = el('button', 'btn btn-contorno btn-sm', 'Continuar no chat');
+      seguir.type = 'button';
+      seguir.addEventListener('click', function () { if (campo && !campo.disabled) campo.focus(); });
+      var ir = el('a', 'btn btn-acao btn-sm', 'Ir para a compra');
+      ir.href = c.url;
+      acoes.appendChild(seguir);
+      acoes.appendChild(ir);
+    } else {
+      var ver = el('a', 'link', papel === 'admin' ? 'Ver situação do pagamento' : 'Ver detalhes da compra');
+      ver.href = c.url;
+      acoes.appendChild(ver);
+    }
+    card.appendChild(acoes);
+    return card;
   }
 
   function buscar(inicial) {

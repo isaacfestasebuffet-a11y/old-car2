@@ -25,6 +25,7 @@ Feito em **PHP 8 + MySQL/MariaDB + HTML, CSS e JavaScript puros** (sem framework
 [Acessos](#acessos) ·
 [Como usar o site](#como-usar-o-site-passo-a-passo) ·
 [Login com Google (passo a passo)](#login-com-google-passo-a-passo) ·
+[Pagamento com Asaas](#pagamento-com-asaas-passo-a-passo) ·
 [Antes de subir para o GitHub](#antes-de-subir-para-o-github) ·
 [O que tem no site](#o-que-tem-no-site) ·
 [Estrutura](#estrutura)
@@ -65,13 +66,13 @@ Feito em **PHP 8 + MySQL/MariaDB + HTML, CSS e JavaScript puros** (sem framework
 
 #### 1. Criar uma conta
 1. Clique em **Criar conta**, no alto da página (no celular, abra o menu ☰).
-2. Escolha um dos dois jeitos:
-   - **Criar conta com o Google:** escolha sua conta Google e pronto. O nome e o e-mail vêm da própria conta Google.
-     Esse botão só funciona depois que as chaves do Google forem configuradas
-     (veja [Login com Google](#login-com-google-passo-a-passo)).
-   - **Com e-mail:** preencha nome, e-mail, senha (pelo menos 6 caracteres) e a confirmação da senha.
-     Depois clique em **Criar conta**.
+2. Clique em **Criar conta com o Google** e escolha sua conta Google. O nome e o e-mail vêm da própria conta Google.
+   O cadastro é feito só pelo Google para garantir que todo cliente tem um e-mail que existe de verdade
+   (o Google só entrega e-mails confirmados). Esse botão funciona depois que as chaves do Google forem configuradas
+   (veja [Login com Google](#login-com-google-passo-a-passo)).
 3. Você já entra logado no site.
+
+> Contas antigas criadas com e-mail e senha continuam entrando normalmente em **Entrar**.
 
 #### 2. Entrar e sair
 1. Clique em **Entrar**, no alto da página.
@@ -88,14 +89,19 @@ Feito em **PHP 8 + MySQL/MariaDB + HTML, CSS e JavaScript puros** (sem framework
 4. Clique no carro para abrir a página dele: 3 fotos, ficha técnica, história do modelo e simulador de parcelas.
 
 #### 4. Comprar um carro
-A compra é combinada direto com o vendedor, pelo chat. O site não pede cartão e não faz pagamento.
+A compra é combinada com o vendedor pelo chat e paga pelo **Asaas** (Pix ou cartão em até 12x).
 1. Na página do carro, clique em **Tenho interesse**.
    Se você ainda não entrou na sua conta, o site pede para entrar ou criar conta e depois volta para o mesmo carro.
 2. O vendedor recebe o aviso na hora, e aparece o botão **Conversar com o vendedor**.
 3. Pelo chat, tire suas dúvidas (documentação, estado do carro, mais fotos) e combine a visita
-   (os carros ficam em Nova Iguaçu, RJ) e a forma de pagamento.
-4. Quando o negócio fecha, o vendedor registra a venda no painel. O carro passa a aparecer como **vendido** no site
-   e o seu interesse muda para **Vendido** em **Meus interesses**.
+   (os carros ficam em Nova Iguaçu, RJ) e o valor.
+4. Quando vocês combinam, o vendedor manda uma **proposta de compra** no chat: um cartão com o carro, o valor e dois botões,
+   **Continuar no chat** e **Ir para a compra**.
+5. Em **Ir para a compra**, confira o resumo e clique em **Ir para o pagamento**. Na página de pagamento do Asaas, escolha
+   **Pix** ou **cartão de crédito** (em até 12x) e pague. No fim você volta para o OLD CAR.
+6. Com o pagamento aprovado, a compra é concluída sozinha: o carro passa a aparecer como **vendido**, o seu interesse
+   muda para **Vendido** e o chat recebe o aviso do pagamento. No Pix, se a aprovação demorar, abra a página da compra
+   de novo (ou clique em **Atualizar situação**).
 
 > Se o carro estiver **reservado** ou **vendido**, o botão fica desligado. Veja os carros parecidos na mesma página
 > ou peça um aviso de chegada (passo 6).
@@ -119,6 +125,11 @@ O contato com a loja é feito pelo chat de cada carro.
    Contas de administrador entram só com e-mail e senha, nunca pelo Google.
 2. **Conversas:** responda os clientes. A primeira resposta muda o interesse para **Em negociação**.
    O campo **Andamento** muda o status da negociação.
+   - **Enviar compra** (botão laranja no topo da conversa, só o vendedor vê): abre a lista dos carros à venda, com busca.
+     Ao lado de cada carro há o valor da proposta (vem com o preço do anúncio e pode ser mudado para o valor combinado)
+     e o botão **Enviar compra**. O carro escolhido vai para o chat como proposta, e o cliente paga pelo Asaas.
+     Quando o pagamento é aprovado, a venda é registrada sozinha, igual ao registro manual do passo 3.
+     O link **Ver situação do pagamento**, no cartão da proposta, mostra se já foi pago.
 3. **Negociações:** veja todos os interesses. Clique no ícone de cifrão (**$**) de um interesse para registrar a venda
    (cliente, carro e valor). O carro sai do estoque e aparece como vendido no site.
 4. **Veículos:** cadastre ou edite carros, com até 3 fotos (por link ou envio de arquivo).
@@ -163,12 +174,13 @@ old-car2/
 ├─ index.php              roteador (controller/action) + verificação de CSRF nas ações que mudam dados
 ├─ oldcar_db.sql          banco completo para importar no phpMyAdmin
 ├─ config/                .env, conexão PDO, sessão/perfis, funções de apoio, login com Google
-├─ controllers/           Site, Catalogo, Auth, Usuario, Chat, Produto, Venda, Cliente, Entrada, Relatorio, Categoria
-├─ models/                produto (carros + fotos), categoria, interesse, mensagem, cliente, estoque, venda, usuario, alerta
+├─ controllers/           Site, Catalogo, Auth, Usuario, Chat, Compra, Atendimento, Produto, Venda, Cliente, Entrada, Relatorio, Categoria
+├─ models/                produto (carros + fotos), categoria, interesse, mensagem, compra (Asaas), assistente (bot),
+│                         cliente, estoque, venda, usuario, alerta
 ├─ views/                 páginas do site, do painel e partes reutilizadas (views/partials)
 ├─ public/assets/
-│  ├─ css/                oc-core (base), site, home, car-scroll, catalogo, veiculo, chat, interesses, login, admin-*
-│  ├─ js/                 oc-ui, home, car-scroll, catalogo, veiculo, chat, notificacoes, dashboard, produtos, painel
+│  ├─ css/                oc-core (base), site, home, car-scroll, catalogo, veiculo, chat, compra, atendimento, interesses, login, admin-*
+│  ├─ js/                 oc-ui, home, car-scroll, catalogo, veiculo, chat, atendimento, notificacoes, dashboard, produtos, painel
 │  ├─ fonts/              Archivo (licença OFL)
 │  ├─ img/                ícone e imagem padrão
 │  └─ anim/car-scroll/    96 quadros da abertura
@@ -298,9 +310,10 @@ O Google só devolve a pessoa para um endereço cadastrado, e ele precisa ser **
 
 ### Quando publicar o site na internet
 1. No mesmo cliente OAuth (Passo 3), adicione outro URI de redirecionamento com o endereço do site publicado, com `https`.
-   Por exemplo: `https://seusite.com.br/index.php?controller=auth&action=google_callback`
-2. Crie o arquivo `.env` direto no servidor da hospedagem (pelo gerenciador de arquivos ou FTP), com as mesmas chaves.
-   Ele não vai pelo GitHub.
+   No OLD CAR publicado: `https://old-car.free.nf/index.php?controller=auth&action=google_callback`
+2. Coloque as chaves no arquivo `.env` direto no servidor da hospedagem (pelo gerenciador de arquivos ou FTP).
+   Ele não vai pelo GitHub. Preencha também `GOOGLE_REDIRECT_URI` com o mesmo endereço do item 1, para o site
+   não depender de descobrir sozinho se está em `http` ou `https`.
 3. Para qualquer pessoa conseguir entrar, e não só os usuários de teste, abra **Público** (*Audience*) no Google Cloud
    e clique em **Publicar app** (*Publish app*). Como o site só pede nome e e-mail, o Google normalmente não exige a verificação do app.
 
@@ -312,6 +325,60 @@ O Google só devolve a pessoa para um endereço cadastrado, e ele precisa ser **
 | `config/google.php` | Pega `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` e `GOOGLE_REDIRECT_URI` do `.env` (ficam vazios se não houver `.env`) e monta o endereço de retorno. |
 | `controllers/AuthController.php` | `google()` manda a pessoa para o Google. `google_callback()` confere o código de segurança (`state`), troca o código pelo token, lê nome e e-mail e entra ou cria a conta. |
 | `views/partials/google_btn.php` | O botão do Google, usado em `views/login.php` e `views/cadastro.php`. |
+| `views/cadastro.php` e `controllers/UsuarioController.php` | O cadastro tem só o botão do Google; o envio antigo com e-mail e senha foi desligado. |
+
+## Pagamento com Asaas (passo a passo)
+
+### Como funciona
+1. O vendedor manda a proposta no chat pelo botão **Enviar compra**. Ela fica gravada como uma mensagem do vendedor
+   com o código `[[compra:ID_DO_CARRO:VALOR]]`, e o chat mostra um cartão no lugar do código.
+   Só esse botão grava o código: se alguém digitar o código no chat, a mensagem é recusada.
+2. Em **Ir para o pagamento**, o site cria um **link de pagamento** no Asaas com o carro, o valor e a referência
+   `oc-msg-NÚMERO_DA_MENSAGEM` (vale para uma venda só) e manda o cliente para a página de pagamento do Asaas,
+   onde ele informa os dados e paga com **Pix** ou **cartão de crédito em até 12x**.
+3. Na volta, e sempre que a página da compra abre, o site pergunta ao Asaas como está o pagamento daquela proposta.
+   Só vale pagamento **confirmado** (`CONFIRMED` ou `RECEIVED`) no **valor da proposta** (no cartão parcelado, a soma das parcelas).
+   Aí o site registra a venda (estoque, venda, cliente e interesse), igual ao registro manual do painel, e avisa no chat.
+   Conferir de novo não duplica nada.
+4. Não precisa de tabela nova no banco: quem guarda o pagamento é o Asaas, e a referência liga o pagamento à proposta.
+
+### Passo 1: criar a conta de teste e a chave
+1. Crie uma conta em [sandbox.asaas.com](https://sandbox.asaas.com) (é o ambiente de teste, separado da conta de verdade).
+2. Em **Integrações** > **Chaves de API**, gere uma chave. A chave de teste começa com `$aact_hmlg_`.
+
+### Passo 2: colocar no `.env`
+No `.env` do servidor (e no do XAMPP, se for testar no computador):
+```
+ASAAS_API_KEY=cole-aqui-a-chave-de-teste
+APP_URL=https://old-car.free.nf
+```
+A chave fica só no `.env` e nunca vai para o GitHub. Sem ela, a proposta aparece no chat, mas o pagamento on-line fica desligado.
+Com a chave de teste, o site usa o endereço de teste do Asaas e a página da compra avisa que nenhum valor real é cobrado.
+
+### Passo 3: testar uma compra
+1. Com a conta do vendedor, mande uma proposta na conversa de um cliente (**Enviar compra**).
+2. Com a conta do cliente, clique em **Ir para a compra** e em **Ir para o pagamento**.
+3. Na página do Asaas, preencha os dados e escolha Pix ou cartão.
+4. No ambiente de teste, um Pix fica aguardando: para simular o recebimento, abra a cobrança no painel do sandbox
+   do Asaas e confirme o pagamento (ou use a opção de simular pagamento do sandbox).
+5. De volta à página da compra (ou clicando em **Atualizar situação**), a página mostra **Compra concluída**,
+   o chat recebe o aviso e o carro aparece como vendido.
+
+### Limites
+- **Avisos automáticos (webhooks):** o Asaas pode avisar o servidor sozinho, mas a hospedagem gratuita (InfinityFree)
+  bloqueia esse tipo de chamada. Por isso o site confere o pagamento na volta do cliente e sempre que a página da compra abre.
+- **XAMPP:** o Asaas não volta para `localhost`. No computador, depois de pagar, abra a página da compra de novo.
+- **Dinheiro de verdade:** só com uma chave de produção (`$aact_prod_`), da conta real do Asaas. Como os carros do site
+  são de um projeto escolar, use apenas a chave de teste.
+
+### Onde fica no código
+| Arquivo | O que faz |
+|---|---|
+| `controllers/CompraController.php` | `escolher` e `enviar` (o vendedor manda a proposta), `pagar` (resumo e situação), `checkout` (cria o link de pagamento e manda para o Asaas) e `retorno` (volta do Asaas). |
+| `models/compra.php` | Lê a proposta, fala com a API do Asaas (`/paymentLinks` e `/payments`) e registra a venda. |
+| `views/compra_escolher.php` e `views/compra.php` | A lista de carros do vendedor e a página da compra do cliente. |
+| `public/assets/js/chat.js` e `public/assets/css/chat.css` | O cartão da proposta no chat. |
+| `config/helpers.php` | `compra_marcador()` e `compra_ler()`, que gravam e leem o código da proposta. |
 
 ## Antes de subir para o GitHub
 - **O código não tem nenhuma chave do Google.** `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET` só existem no `.env`,

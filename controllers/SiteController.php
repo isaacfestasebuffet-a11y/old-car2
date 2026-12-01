@@ -36,6 +36,12 @@ class SiteController
         require __DIR__ . '/../views/home.php';
     }
 
+    // Política de Privacidade (o link dela vai na tela de consentimento do "Entrar com o Google")
+    public function privacidade(): void
+    {
+        require __DIR__ . '/../views/privacidade.php';
+    }
+
     // "Avise-me quando chegar": guarda o e-mail e a categoria escolhida
     public function alerta(): void
     {

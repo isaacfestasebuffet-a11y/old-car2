@@ -36,7 +36,7 @@ require __DIR__ . '/partials/site_header.php';
         <div class="chat-msgs" role="log" aria-live="polite" aria-label="Mensagens">
           <?php if (!$mensagens): ?><p class="chat-carregando">Carregando conversa…</p><?php endif; ?>
           <?php foreach ($mensagens as $m): /* sem JavaScript as mensagens já aparecem */ ?>
-            <noscript><div class="chat-bolha <?= $m['remetente'] === 'usuario' ? 'minha' : 'outra' ?>"><p><?= e($m['texto']) ?></p><time><?= chatHora($m['data_envio']) ?></time></div></noscript>
+            <noscript><div class="chat-bolha <?= $m['remetente'] === 'usuario' ? 'minha' : 'outra' ?>"><p><?= e(mensagem_resumo($m['texto'])) ?></p><time><?= chatHora($m['data_envio']) ?></time></div></noscript>
           <?php endforeach; ?>
         </div>
         <?php if ($podeEnviar): ?>
