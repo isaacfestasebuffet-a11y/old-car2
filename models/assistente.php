@@ -56,8 +56,8 @@ class Assistente
             'tipo' => 'Sua conta',
             'url' => rota('usuario', 'create'),
             'texto' => 'Para demonstrar interesse e conversar com o vendedor é preciso ter uma conta. '
-                . 'A conta é criada com a sua conta Google, em “Criar conta com o Google”: assim todo cliente tem um e-mail que existe de verdade e não precisa criar outra senha. '
-                . 'Para voltar depois, é só clicar em “Entrar”, no topo do site, e escolher “Entrar com o Google”.',
+                . 'O cadastro pede nome, e-mail e uma senha de pelo menos 6 caracteres, com a confirmação da senha. Também dá para criar a conta com o Google, em “Criar conta com o Google”. '
+                . 'Depois é só clicar em “Entrar”, no topo do site.',
             'palavras' => 'conta cadastro cadastrar criar registrar registro login logar entrar senha email google acessar acesso usuario',
         ];
         $f['meus-interesses'] = [

@@ -151,9 +151,7 @@ class AuthController
         }
 
         if (!googleConfigurado()) {
-            $this->googleVoltar($from, $from === 'cadastro'
-                ? 'O cadastro com Google ainda não foi ativado neste site. Tente de novo mais tarde.'
-                : 'O acesso com Google ainda não foi configurado neste site. Use e-mail e senha.');
+            $this->googleVoltar($from, 'O acesso com Google ainda não foi configurado neste site. Use e-mail e senha.');
         }
 
         

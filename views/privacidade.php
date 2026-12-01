@@ -26,7 +26,7 @@ require __DIR__ . '/partials/site_header.php';
     <section>
       <h2>Quais dados usamos</h2>
       <ul>
-        <li><b>Conta:</b> o seu nome e o seu e-mail, que recebemos da sua conta Google quando você cria a conta ou entra com o Google. O site nunca recebe a sua senha do Google. Nas contas antigas criadas com e-mail e senha, a senha fica guardada só embaralhada (como <i>hash</i>), sem como ser lida.</li>
+        <li><b>Conta:</b> o seu nome e o seu e-mail, que você digita no cadastro ou que recebemos da sua conta Google quando você cria a conta ou entra com o Google. O site nunca recebe a sua senha do Google. Nas contas criadas com e-mail e senha, a senha fica guardada só embaralhada (como <i>hash</i>), sem como ser lida.</li>
         <li><b>Interesses e conversas:</b> os carros em que você clica em “Tenho interesse” e as mensagens que você troca com o vendedor pelo chat.</li>
         <li><b>Compras:</b> o carro, o valor e o número do pagamento. Os dados do cartão ou do Pix são digitados na página de pagamento do Asaas, e o OLD CAR não tem acesso a eles.</li>
         <li><b>Avisos de chegada:</b> o e-mail e a categoria que você informar para ser avisado quando chegar um carro.</li>

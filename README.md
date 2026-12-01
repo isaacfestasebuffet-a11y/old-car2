@@ -66,13 +66,12 @@ Feito em **PHP 8 + MySQL/MariaDB + HTML, CSS e JavaScript puros** (sem framework
 
 #### 1. Criar uma conta
 1. Clique em **Criar conta**, no alto da página (no celular, abra o menu ☰).
-2. Clique em **Criar conta com o Google** e escolha sua conta Google. O nome e o e-mail vêm da própria conta Google.
-   O cadastro é feito só pelo Google para garantir que todo cliente tem um e-mail que existe de verdade
-   (o Google só entrega e-mails confirmados). Esse botão funciona depois que as chaves do Google forem configuradas
-   (veja [Login com Google](#login-com-google-passo-a-passo)).
-3. Você já entra logado no site.
-
-> Contas antigas criadas com e-mail e senha continuam entrando normalmente em **Entrar**.
+2. Escolha um dos dois jeitos:
+   - **Criar conta com o Google**: escolha sua conta Google, e o nome e o e-mail vêm dela. Esse botão funciona depois que
+     as chaves do Google forem configuradas (veja [Login com Google](#login-com-google-passo-a-passo)).
+   - **Digitando**: preencha nome, e-mail (por exemplo, o seu Gmail), senha (pelo menos 6 caracteres) e a confirmação
+     da senha, e clique em **Criar conta**.
+3. Você já entra logado no site. Para voltar depois, clique em **Entrar** e use o mesmo e-mail e senha, ou **Entrar com o Google**.
 
 #### 2. Entrar e sair
 1. Clique em **Entrar**, no alto da página.
@@ -325,7 +324,7 @@ O Google só devolve a pessoa para um endereço cadastrado, e ele precisa ser **
 | `config/google.php` | Pega `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` e `GOOGLE_REDIRECT_URI` do `.env` (ficam vazios se não houver `.env`) e monta o endereço de retorno. |
 | `controllers/AuthController.php` | `google()` manda a pessoa para o Google. `google_callback()` confere o código de segurança (`state`), troca o código pelo token, lê nome e e-mail e entra ou cria a conta. |
 | `views/partials/google_btn.php` | O botão do Google, usado em `views/login.php` e `views/cadastro.php`. |
-| `views/cadastro.php` e `controllers/UsuarioController.php` | O cadastro tem só o botão do Google; o envio antigo com e-mail e senha foi desligado. |
+| `views/cadastro.php` e `controllers/UsuarioController.php` | O cadastro com o botão do Google e o formulário com nome, e-mail, senha e confirmação. |
 
 ## Pagamento com Asaas (passo a passo)
 

@@ -1,7 +1,9 @@
 <?php
 require_once __DIR__ . '/../config/google.php';
-// Cadastro só com a conta Google: garante que o e-mail do cliente existe de verdade (o Google confirma o e-mail).
 $erro = $erro ?? '';
+$emailExistente = $emailExistente ?? false;
+$nome = $nome ?? '';
+$email = $email ?? '';
 $vitrine = $vitrine ?? [];
 ?>
 <!doctype html>
@@ -31,12 +33,40 @@ $vitrine = $vitrine ?? [];
       <p class="auth-sub">Com a conta você avisa o vendedor do seu interesse e conversa com ele pelo chat.</p>
 
       <?php if ($erro): ?>
-        <div class="aviso erro" role="alert"><?= icone('fechar') ?><span><?= e($erro) ?></span></div>
+        <div class="aviso erro" role="alert"><?= icone('fechar') ?><span><?= e($erro) ?><?php if ($emailExistente): ?> <a class="link" href="<?= rota('auth', 'form') ?>">Entrar com este e-mail</a><?php endif; ?></span></div>
       <?php endif; ?>
 
       <?php $googleFrom = 'cadastro'; require __DIR__ . '/partials/google_btn.php'; ?>
-      <p class="auth-nota">O cadastro é feito com a sua conta Google. Assim todo cliente tem um e-mail que existe de verdade, e você não precisa criar mais uma senha.
-        Ao criar a conta, você concorda com a <a class="link" href="<?= rota('site', 'privacidade') ?>">Política de Privacidade</a>.</p>
+      <div class="auth-ou"><span>ou cadastre com seu e-mail</span></div>
+
+      <form method="post" action="<?= rota('usuario', 'store') ?>" class="auth-campos" novalidate>
+        <?= csrf_field() ?>
+        <div class="campo">
+          <label for="nome">Nome</label>
+          <input id="nome" type="text" name="nome" required minlength="2" maxlength="100" autocomplete="name" value="<?= e($nome) ?>" autofocus>
+        </div>
+        <div class="campo">
+          <label for="email">E-mail</label>
+          <input id="email" type="email" name="email" required maxlength="100" autocomplete="email" inputmode="email" placeholder="seuemail@gmail.com" value="<?= e($email) ?>"<?= $emailExistente ? ' aria-invalid="true"' : '' ?>>
+        </div>
+        <div class="campo">
+          <label for="senha">Senha</label>
+          <div class="senha">
+            <input id="senha" type="password" name="senha" required minlength="6" autocomplete="new-password" aria-describedby="senha-ajuda">
+            <button type="button" aria-label="Mostrar senha" aria-pressed="false"><?= icone('olho') ?></button>
+          </div>
+          <small id="senha-ajuda">Pelo menos 6 caracteres.</small>
+        </div>
+        <div class="campo">
+          <label for="confirma">Confirme a senha</label>
+          <div class="senha">
+            <input id="confirma" type="password" name="confirma_senha" required minlength="6" autocomplete="new-password">
+            <button type="button" aria-label="Mostrar senha" aria-pressed="false"><?= icone('olho') ?></button>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-acao btn-lg btn-bloco">Criar conta</button>
+      </form>
+      <p class="auth-nota">Ao criar a conta, você concorda com a <a class="link" href="<?= rota('site', 'privacidade') ?>">Política de Privacidade</a>.</p>
 
       <p class="auth-troca">Já tem conta? <a class="link" href="<?= rota('auth', 'form') ?>">Entrar</a></p>
     </div>
