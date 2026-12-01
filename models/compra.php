@@ -154,17 +154,31 @@ class Compra
             ];
         }
 
-        try {
-            $r = $this->api('POST', '/paymentLinks', $corpo);
-        } catch (RuntimeException $e) {
-            if ($e->getCode() !== 400) {
-                throw $e;
+        // Tentativas, da mais completa para a mais simples. O Asaas recusa (HTTP 400):
+        // - a volta automática para o site, se a conta não tiver um site cadastrado em Minha Conta > Informações;
+        //   sem ela, o comprador volta pelo botão da página da compra, que confere o pagamento do mesmo jeito;
+        // - o parcelamento, se a conta não aceitar link parcelado; aí o link fica à vista (Pix ou cartão).
+        $tentativas = [$corpo];
+        if (isset($corpo['callback'])) {
+            $semVolta = $corpo;
+            unset($semVolta['callback']);
+            $tentativas[] = $semVolta;
+        }
+        $aVista = end($tentativas);
+        $aVista['chargeType'] = 'DETACHED';
+        unset($aVista['maxInstallmentCount']);
+        $tentativas[] = $aVista;
+
+        foreach ($tentativas as $i => $tentativa) {
+            try {
+                $r = $this->api('POST', '/paymentLinks', $tentativa);
+                break;
+            } catch (RuntimeException $e) {
+                if ($e->getCode() !== 400 || $i === count($tentativas) - 1) {
+                    throw $e;
+                }
+                error_log('OLD CAR compra (link recusado, tentando de novo mais simples): ' . $e->getMessage());
             }
-            // Se a conta não aceitar parcelamento no link, cria um link de pagamento à vista (Pix ou cartão)
-            error_log('OLD CAR compra (link parcelado recusado): ' . $e->getMessage());
-            $corpo['chargeType'] = 'DETACHED';
-            unset($corpo['maxInstallmentCount']);
-            $r = $this->api('POST', '/paymentLinks', $corpo);
         }
         $url = (string)($r['url'] ?? '');
         if (!preg_match('#^https://#', $url)) {

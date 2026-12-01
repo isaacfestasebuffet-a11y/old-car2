@@ -344,6 +344,9 @@ O Google só devolve a pessoa para um endereço cadastrado, e ele precisa ser **
 ### Passo 1: criar a conta de teste e a chave
 1. Crie uma conta em [sandbox.asaas.com](https://sandbox.asaas.com) (é o ambiente de teste, separado da conta de verdade).
 2. Em **Integrações** > **Chaves de API**, gere uma chave. A chave de teste começa com `$aact_hmlg_`.
+3. (Opcional) Em **Minha Conta** > **Informações**, cadastre o site (`https://old-car.free.nf`). Com o site cadastrado,
+   o Asaas volta sozinho para a página da compra depois do pagamento. Sem ele, o pagamento funciona igual, e o cliente
+   volta pelo botão **Atualizar situação** da página da compra.
 
 ### Passo 2: colocar no `.env`
 No `.env` do servidor (e no do XAMPP, se for testar no computador):
